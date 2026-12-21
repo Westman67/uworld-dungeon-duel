@@ -60,7 +60,7 @@ label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bott
 .donut{background:linear-gradient(135deg,#fef3c7 0%,#fffdf7 55%,#fde68a 100%);border:2px solid #d97706;box-shadow:0 10px 26px rgba(217,119,6,.14)}
 .tag{font:700 11px var(--mono);letter-spacing:.08em;background:#b91c1c;color:#fde68a;border:1px solid #991b1b;border-radius:5px;padding:2px 8px}
 .ai .row{justify-content:space-between}
-#systemLine{font-size:18px;font-weight:700;line-height:1.44;flex:1;display:flex;align-items:center;margin:0;color:var(--ink)}
+#systemLine{font-size:clamp(15.5px,1.8vw,18.5px);font-weight:700;line-height:1.46;flex:1;display:flex;align-items:center;margin:0;color:var(--ink)}
 #systemLine.aipop{animation:aipop .24s ease-out}
 @keyframes aipop{0%{transform:scale(.985);opacity:.55}100%{transform:scale(1);opacity:1}}
 .tag.foot-tag{background:#7c2d12;color:#fde68a;border-color:#9a3412}
@@ -73,7 +73,7 @@ label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bott
 .cat figcaption{font-size:10px;color:var(--muted);margin-top:3px;text-align:center}
 .cat figcaption a{color:inherit}
 .who-d{font-weight:800;color:var(--amber);font-size:12.5px;margin:0}
-#donutSpeech{font-style:italic;color:#451a03;margin:8px 0 0;line-height:1.48}
+#donutSpeech{font:italic 500 14.5px/1.5 var(--serif);color:#451a03;margin:8px 0 0;padding:9px 11px;background:rgba(255,253,247,.74);border-left:3px solid #d97706;border-radius:0 10px 10px 0}
 .quote{display:block;width:100%;margin:0 0 16px;padding:11px 16px;background:linear-gradient(90deg,rgba(254,242,242,.55),rgba(255,253,249,.92) 50%,rgba(254,243,199,.65));border:1px solid var(--line);border-left:4px solid #b91c1c;border-right:4px solid #d97706;border-radius:14px;text-align:center;color:#78350f;cursor:pointer}
 .quote:hover{background:linear-gradient(90deg,rgba(254,242,242,.85),#fffdf9 50%,rgba(254,243,199,.9));border-color:var(--line2)}
 .quote q{quotes:none;font:italic 700 17.5px/1.35 var(--serif);color:#451a03}
@@ -84,10 +84,14 @@ label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bott
 .badge{font:600 12px var(--mono);padding:3px 11px;border-radius:99px;background:#f5efe3;border:1px solid var(--line2);color:var(--ink2)}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .card.p1{--c:var(--p1);--ci:var(--p1-ink)} .card.p2{--c:var(--p2);--ci:var(--p2-ink)}
-.card{border-color:color-mix(in srgb,var(--c) 38%,var(--line));border-top:4px solid var(--c)}
+.card{border-color:color-mix(in srgb,var(--c) 38%,var(--line));border-top:4px solid var(--c);cursor:pointer;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(28,25,23,.1)}
+.card.sel{box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 35%,transparent),0 10px 26px rgba(28,25,23,.09)}
 .card.lead{border-color:#f59e0b;border-top-color:#f59e0b;box-shadow:0 0 0 2px #fde68a,0 10px 26px rgba(217,119,6,.16)}
+.card.lead.sel{box-shadow:0 0 0 2px #f59e0b,0 12px 28px rgba(217,119,6,.2)}
 .card header{display:flex;justify-content:space-between;gap:10px;margin-bottom:14px}
 .card header h2{margin:0;font-size:19px;overflow-wrap:anywhere}
+.sel-pill{display:inline-block;font:700 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--c) 12%,#fff);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));color:var(--ci);margin-left:6px;vertical-align:middle}
 .crown{display:inline-block;background:#fbbf24;color:#451a03;border-radius:99px;font-size:11px;font-weight:800;padding:2px 9px;margin-top:4px;animation:pulse 2.6s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.4)}50%{box-shadow:0 0 0 6px rgba(245,158,11,0)}}
 .theme{font:11.5px var(--mono);color:var(--muted);margin:4px 0 0}
@@ -99,7 +103,9 @@ label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bott
 .meter p{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:var(--ink2);margin:0 0 5px}
 .meter p span:last-child{font-family:var(--mono);font-weight:700}
 .track{height:10px;background:var(--stone);border:1px solid var(--line);border-radius:99px;overflow:hidden}
-.track i{display:block;height:100%;background:var(--c);transition:width .3s}
+.track i{display:block;height:100%;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 72%,#fbbf24));transition:width .3s}
+.sub-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding:7px 10px;background:var(--gold-soft);border:1px solid #fde68a;border-radius:10px;font:600 11.5px var(--mono);color:#92400e}
+.sub-foot.ready{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px;text-align:center}
 .facts div{background:var(--stone);border:1px solid #ece2cf;border-radius:12px;padding:10px 4px;font:10.5px var(--mono);color:var(--muted)}
 .facts b{display:block;font:900 16px Inter,sans-serif;color:var(--ink)}
@@ -120,6 +126,7 @@ label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bott
 .col i.p1{background:var(--p1)}.col i.p2{background:var(--p2)}
 .goal{position:absolute;left:0;right:0;border-top:2px dashed #10b981;font:600 10px var(--mono);color:var(--green);pointer-events:none}
 .goal.floor{border-color:#f59e0b;color:var(--amber)}
+.goal span{position:absolute;right:0;top:-15px;background:var(--paper);padding:0 5px;border-radius:4px;font:700 9.5px var(--mono)}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font:11px var(--mono);color:var(--muted)}
 .days .now{color:var(--ink);font-weight:700}
 .key{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin-top:8px}
@@ -201,12 +208,30 @@ pre{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px
 .sbox-reward small{display:block;font:600 10px var(--mono);text-transform:uppercase;color:#065f46;margin-bottom:2px}
 .sbox button.open-box{width:100%;background:#b91c1c;border-color:#991b1b;color:#fffbeb;font-weight:800}
 .sbox button.open-box:hover{background:#991b1b}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#dc2626;margin-right:5px;vertical-align:middle;box-shadow:0 0 0 0 rgba(220,38,38,.55);animation:livepulse 2.2s infinite}
+@keyframes livepulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}55%{box-shadow:0 0 0 5px rgba(220,38,38,0)}}
+.date-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
+.date-head label{margin:0}
+.mini-btn{min-height:22px;padding:1px 7px;font:700 10.5px var(--mono);border-radius:6px;background:var(--stone);border:1px solid var(--line2);color:var(--ink2)}
+.mini-btn:hover{background:var(--stone2)}
+.live-acc{margin:10px 0 0;padding:7px 11px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font:700 12px var(--mono)}
+.live-acc.warn{background:var(--amber-soft);border-color:#fcd34d;color:var(--amber)}
+.live-acc.err{background:var(--red-soft);border-color:#fca5a5;color:var(--red)}
+#arenaAchPanel{border-top:3px solid #d97706}
+.ach-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ach-filters{display:flex;gap:6px;flex-wrap:wrap}
+.ach-filters button{min-height:32px;padding:4px 10px;font-size:12px}
+.ach-filters button[aria-pressed=true]{background:var(--crimson-soft);border-color:#dc2626;color:var(--crimson)}
+.arena-ach{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.ach div.ach-new{border-color:#b91c1c;box-shadow:0 0 0 2px #fde68a,0 10px 24px rgba(185,28,28,.14);animation:pulse 2.6s 3}
+.ach div.ach-new .ach-tag{background:#d97706;color:#fffbeb}
+.ach-empty{grid-column:1/-1;margin:0;padding:12px 14px;background:var(--stone);border:1px dashed var(--line2);border-radius:12px}
 @media (max-width:860px){.narr,.grid2{grid-template-columns:1fr}}
 @media (max-width:640px){.wrap{padding:14px 12px 42px}.panel,.card,.ai,.donut{padding:16px;margin-bottom:14px}.ai,.donut{margin-bottom:0}.narr{gap:14px;margin-bottom:14px}
   #systemLine{font-size:16px}.duel,.loot,.pair{grid-template-columns:1fr;gap:0}.grid2{gap:0}.facts{gap:8px}.fields{grid-template-columns:1fr 1fr}.fields>div:first-child{grid-column:1/-1}
   .cat figure,.cat img,#donutAlt{width:92px}.cat img,#donutAlt{height:116px}.cal{gap:3px}.cal button{min-height:58px;padding:2px}.floors li{grid-template-columns:1fr 1fr}
   #refreshBtn .long{display:none}.bar-top{position:static}.tabs{flex-wrap:wrap;overflow:visible}.tabs button{padding:6px 10px}}
-@media (prefers-reduced-motion:reduce){.toast,.crown,.loot-cta{animation:none}.track i{transition:none}}
+@media (prefers-reduced-motion:reduce){.toast,.crown,.loot-cta,.ach div.ach-new,.live-dot{animation:none}.track i{transition:none}}
 </style>
 </head>
 <body>
@@ -216,7 +241,7 @@ pre{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px
       <div class="logo" aria-hidden="true">🦶</div>
       <div>
         <div class="row"><h1>UWorld Dungeon Duel</h1><span class="pill" id="syncPill" role="status">Local mode</span></div>
-        <p class="sub">NY <span id="nyDate"></span> · <span id="bookPill">Books 1–3</span> · Dungeon Broadcast</p>
+        <p class="sub">NY <span id="nyDate"></span> · <span id="bookPill">Books 1–3</span> · <span class="live-dot" aria-hidden="true"></span>Dungeon Broadcast</p>
       </div>
     </div>
     <div class="row">
@@ -228,7 +253,7 @@ pre{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px
     <button type="button" role="tab" data-tab="arena" aria-selected="true">⚔️ Arena</button>
     <button type="button" role="tab" data-tab="calendar" aria-selected="false">📅 Calendar</button>
     <button type="button" role="tab" data-tab="log" aria-selected="false">📜 Mission Log</button>
-    <button type="button" role="tab" data-tab="achievements" aria-selected="false">🏆 Achievements</button>
+    <button type="button" role="tab" data-tab="achievements" aria-selected="false" id="achTabBtn">🏆 Achievements</button>
     <button type="button" role="tab" data-tab="settings" aria-selected="false">⚙️ Settings &amp; Sync</button>
   </nav>
 </div></header>
@@ -276,10 +301,11 @@ pre{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px
     </div>
     <form id="logForm" novalidate>
       <div class="fields">
-        <div><label for="logDate">Date</label><input type="date" id="logDate" required></div>
+        <div><div class="date-head"><label for="logDate">Date</label><span class="row" style="gap:4px"><button type="button" class="mini-btn" id="dateTodayBtn">Today</button><button type="button" class="mini-btn" id="dateYestBtn">Yest</button></span></div><input type="date" id="logDate" required></div>
         <div><label for="logCompleted">Completed</label><input type="number" id="logCompleted" min="0" max="500" inputmode="numeric" required></div>
         <div><label for="logCorrect">Correct</label><input type="number" id="logCorrect" min="0" max="500" inputmode="numeric" required></div>
       </div>
+      <p class="live-acc" id="liveAcc" hidden></p>
       <div class="row quick">
         <button type="button" class="quiet mono" data-quick="5">Floor day, 5</button>
         <button type="button" class="quiet mono" data-quick="20">Full clear, 20</button>
@@ -299,6 +325,19 @@ pre{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px
         <div class="loot" id="lootNow"></div>
       </section>
     </div>
+    <section class="panel" id="arenaAchPanel">
+      <div class="ach-head">
+        <div class="row"><h2 id="arenaAchTitle" style="margin:0">🏆 Unlocked Achievements</h2><span class="badge" id="arenaAchCount">0 / 0</span></div>
+        <div class="row">
+          <div class="ach-filters" role="group" aria-label="View achievements for crawler">
+            <button type="button" id="arenaAchP1" aria-pressed="true"></button>
+            <button type="button" id="arenaAchP2" aria-pressed="false"></button>
+          </div>
+          <button type="button" id="allAchBtn">View all →</button>
+        </div>
+      </div>
+      <div class="ach arena-ach" id="arenaAchGrid"></div>
+    </section>
   </div>
 
   <div data-panel="calendar" hidden>
@@ -314,7 +353,7 @@ pre{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px
   </div>
 
   <div data-panel="achievements" hidden>
-    <section class="panel"><h2 id="achTitle">Achievements</h2><div class="ach" id="achGrid"></div></section>
+    <section class="panel"><div class="ach-head"><h2 id="achTitle" style="margin:0">Achievements</h2><div class="ach-filters" id="achFilters" role="group" aria-label="Filter achievements"><button type="button" data-ach-filter="all" aria-pressed="true">All</button><button type="button" data-ach-filter="unlocked" aria-pressed="false">Unlocked</button><button type="button" data-ach-filter="locked" aria-pressed="false">Locked</button></div></div><div class="ach" id="achGrid"></div></section>
     <section class="panel">
       <h2>The descent</h2>
       <p class="hint">Every 100 total questions is one level and one floor down.</p>
@@ -426,7 +465,7 @@ create policy "room delete" on public.daily_logs for delete to anon
     </section>
   </div>
 
-  <p class="hint" style="text-align:center">Glurp, glurp, fellow crawlers. 20 a day, 5 to keep the streak, never miss twice. Christmas Eve, Christmas, New Year's Eve and New Year's Day are rest days.</p>
+  <p class="hint" style="text-align:center">Borant Corporation Dungeon Broadcast · Glurp, glurp, Crawlers. 20 a day for a full clear, 5 to keep the streak alive, never miss twice. Christmas Eve, Christmas Day, New Year's Eve &amp; New Year's Day are official safe-room rest days.</p>
 </main>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script>
@@ -453,7 +492,9 @@ var DCC={
     "Mana Toast! It refills your mana. That is it. Nothing more. Fuck you.",
     "By his left tit!",
     "I am a champion show cat, Carl. I do not wear hats.",
-    "Reward? Bitches don't get rewards."
+    "Reward? Bitches don't get rewards.",
+    "Hi, Zev!",
+    "Welcome, Crawlers. Welcome to the Dungeon."
   ],
   floors:["The Tutorial Floor","The Second Floor"],
   system:[
@@ -469,7 +510,9 @@ var DCC={
     "Bad Llama! Do not spit on the answer choice that hurt your feelings. Review the mechanism and move on.",
     "Goblin Dynamite solves most dungeon problems. Unfortunately the NBME frowns on throwing it at biostatistics.",
     "Tally's Safe Room is nice and cozy, right until you realize you still owe five questions to keep the streak alive.",
-    "By his left tit, Crawler — stop staring at the timer and pick an answer before the safe room door locks."],
+    "By his left tit, Crawler — stop staring at the timer and pick an answer before the safe room door locks.",
+    "Borant Corporation cut the budget on this crawl, which is why your only healing potion is lukewarm coffee. Log twenty.",
+    "Zev is watching the live feed and taking notes. Do not embarrass yourself in front of the Kua-Tin."],
   donut:[
     "Do you know what I was before the pet biscuit? A champion show cat. Do you know what you are before twenty questions? Unplaced.",
     "I have ribbons, {n}. Several. You may earn my respect in blocks of twenty.",
@@ -479,7 +522,8 @@ var DCC={
     "Beatrice never made me do pharmacology. Be grateful one of us had standards for you.",
     "I did NOT eat that Enhanced Pet Biscuit just to watch you lose to a cocker spaniel's study habits, {n}.",
     "Honestly, if Odette asks about your score today, I am going to pretend we just met in the hallway.",
-    "Really, {n}. Leaving a streak at zero is cocker spaniel behavior, and you know how I feel about cocker spaniels."],
+    "Really, {n}. Leaving a streak at zero is cocker spaniel behavior, and you know how I feel about cocker spaniels.",
+    "Hi, Zev! Tell the producers {n} is about to log a full twenty — or I am casting Magic Missile at the router."],
   foot:[
     "Crawler {n}, somewhere there is a man saving the world barefoot. The least you can do is save your streak.",
     "Pink Crocs detected in spirit. Protective, breathable and tragically concealing. Remove them and log a block.",
@@ -495,7 +539,8 @@ var DCC={
     "Viva la Revolución, Carl.",
     "It is called a tiara, not a hat. There is a difference.",
     "This is an outrage!",
-    "You're a Compensated Anarchist now, Carl."
+    "You're a Compensated Anarchist now, Carl.",
+    "Did you just rip your dick off and throw it at me?!"
   ],
   floors:["The Over City"],
   system:[
@@ -508,14 +553,16 @@ var DCC={
     "Former Child Actor is a real class choice in this dungeon. Act like you knew that answer all along.",
     "Falling for UWorld distractors is basically joining the Krakaren's pyramid scheme. Read the last sentence first.",
     "You picked your race and class on the Third Floor. Unfortunately 'Guy Who Leaves 14 Tabs Open' gets zero stat bonuses.",
-    "Signet's ink burns bright. Your highlighter is doing the exact opposite when you paint every single sentence yellow."],
+    "Signet's ink burns bright. Your highlighter is doing the exact opposite when you paint every single sentence yellow.",
+    "Mordecai is rubbing his temples so hard he might evolve again. Finish the block before your manager quits."],
   donut:[
     "I am a Former Child Actor, {n}. I know crocodile tears. Yours are about renal physiology and they are unconvincing.",
     "Mordecai is our manager now. He would like to manage your question count and frankly so would I.",
     "Signet summons things from her tattoos. You cannot even summon twenty questions.",
     "Mongo has leveled up and doubled in size. Your question total could try either.",
     "The Desperado Club does not admit people with zero questions. I checked. I invented the rule, then I checked.",
-    "Mongo is appalled, {n}. Simply appalled. Do five questions before he starts screeching."],
+    "Mongo is appalled, {n}. Simply appalled. Do five questions before he starts screeching.",
+    "This is an outrage, {n}! Even the Krakaren's minions have better daily attendance than this."],
   foot:[
     "The Over City has cobblestones. Terrible for bare feet, wonderful for character. Do a block.",
     "A skyfowl has talons. You have toes. Only one of you is expected to type with their hands, so type.",
@@ -530,7 +577,8 @@ var DCC={
     "Stop screaming, Prepotente.",
     "Welcome to the Iron Tangle. Mind the gap.",
     "I hate trains. Why are there so many trains?",
-    "Every Crawler who came before you left a note in the margins."
+    "Every Crawler who came before you left a note in the margins.",
+    "Do not touch the Nightmare Express."
   ],
   floors:["The Iron Tangle"],
   system:[
@@ -545,14 +593,16 @@ var DCC={
     "Hidden margin note from the 25th Edition Cookbook: You will not break me. Fuck you all. I will break them.",
     "You can either hijack the Nightmare Express like a legend or get eaten by fire ants on the platform. Open a block.",
     "Banshee Station 116 has better customer service than your brain at 11:45 PM trying to remember antibiotic coverage.",
-    "Lucia Mar brought two giant dogs to the subway. You brought half an iced coffee and a dream. Log your twenty."],
+    "Lucia Mar brought two giant dogs to the subway. You brought half an iced coffee and a dream. Log your twenty.",
+    "The 25th Edition of the Cookbook has one entry for biostats: suffer through it, write down the formula, never miss it twice."],
   donut:[
     "I have been on that train, {n}, and nobody offered me first class. Twenty questions will improve my mood.",
     "Katia is learning to use her mass. You may learn to use your afternoon.",
     "I own excellent sunglasses. They let me see straight through your excuses.",
     "Mongo rides the subway without complaint. Mostly without complaint. There was screeching. Log your block.",
     "Carl got a cookbook and became insufferable about notes. Follow his example, but be charming.",
-    "If Prepotente screams in my ear one more time about a missed streak, I am blaming you, {n}."],
+    "If Prepotente screams in my ear one more time about a missed streak, I am blaming you, {n}.",
+    "Honestly, {n}, I have survived the Iron Tangle without a single hair out of place. You can survive twenty questions."],
   foot:[
     "Subway floors and bare feet should never meet. I have filed this under tragedy. Log five and console me.",
     "Stand clear of the closing doors and keep all ten toes inside the streak.",
@@ -613,13 +663,15 @@ var AI_REWARDS=[
   "Reward: Temporary immunity from being compared to a cocker spaniel.",
   "Reward: Free permission to sigh dramatically while reviewing your incorrects."
 ];
-function popAi(text,reward,isFoot,tagText){
+var aiPinnedUntil=0,justUnlocked={};
+function popAi(text,reward,isFoot,tagText,pinMs){
   var line=$("systemLine"),tag=$("aiTag"),rew=$("systemReward");
   tag.textContent=tagText||(isFoot?"🦶 FOOT TAX AUDIT":"NEW ACHIEVEMENT!");
   tag.classList.toggle("foot-tag",!!isFoot);
   line.textContent=text;
   line.classList.remove("aipop");void line.offsetWidth;line.classList.add("aipop");
   if(reward){rew.textContent=reward;rew.hidden=false;}else{rew.hidden=true;}
+  if(pinMs) aiPinnedUntil=Date.now()+pinMs;
 }
 var RULINGS=[
   "Mongo is SO pleased with your study habits. Much better than whatever those cocker spaniels in the other cohort are doing.",
@@ -1049,14 +1101,17 @@ function meter(label,value,pct){
 }
 function card(pid,s,L){
   var risk=s.today>=FLOOR_GOAL?["","Streak safe"]:s.holidayToday?["","Holiday rest day"]:s.missedTwice?["danger","Missed twice. Do 5 now"]:s.missedYesterday?["danger","Never miss twice"]:["warn","5 Qs saves streak"];
-  return '<article class="card '+pid+(L.lead===pid?" lead":"")+'"><header><div><h2>'+esc(name(pid))+"</h2>"+
+  var nx=nextSubInfo(s.total),unop=unopenedCount(pid),isSel=selected===pid;
+  var subFoot=unop?'<div class="sub-foot ready"><span>🎁 '+unop+' Sub-Floor Box'+(unop===1?'':'es')+' ready!</span><span>Tap Achievements →</span></div>'
+    :'<div class="sub-foot"><span>Next box: '+nx.tier.icon+' '+esc(nx.tier.label.replace(' Sub-Floor Box','').replace(' Floor-Clear Box',''))+'</span><span>'+nx.need+' Qs left</span></div>';
+  return '<article class="card '+pid+(L.lead===pid?" lead":"")+(isSel?" sel":"")+'" data-select-player="'+pid+'" title="Tap to log as '+esc(name(pid))+'"><header><div><h2>'+esc(name(pid))+(isSel?'<span class="sel-pill">✎ Logging</span>':'')+"</h2>"+
     (L.lead===pid?'<span class="crown">👑 LEADER +'+L.gap+"</span>":"")+
     '<p class="theme">Floor '+s.level+" · "+esc(floorName(s.level))+"</p></div>"+
     '<div class="side"><span class="badge">'+s.total+' Qs</span><span class="risk '+risk[0]+'">'+risk[1]+"</span></div></header>"+
     meter("Today toward 20",s.today+" / 20"+(s.today>=DAILY_GOAL?" ✓ FULL":s.today>=FLOOR_GOAL?" • FLOOR":""),s.today/DAILY_GOAL*100)+
     meter("This week, full days",s.weekFull+" / "+s.need+(s.reward?" 🎁":""),s.weekFull/s.need*100)+
     meter("Next floor in "+s.toNext+" Qs",s.into+" / 100",s.into)+
-    '<div class="facts"><div>STREAK<b>'+s.streak+"d</b></div><div>BEST<b>"+s.best+"d</b></div><div>ACC<b>"+(s.pct===null?"--":s.pct+"%")+"</b></div></div></article>";
+    '<div class="facts"><div>STREAK<b>'+s.streak+"d</b></div><div>BEST<b>"+s.best+"d</b></div><div>ACC<b>"+(s.pct===null?"--":s.pct+"%")+"</b></div></div>"+subFoot+"</article>";
 }
 function renderChart(L){
   var max=25;PIDS.forEach(function(p){L[p].week.forEach(function(d){max=Math.max(max,d.n);});});
@@ -1066,7 +1121,7 @@ function renderChart(L){
       return n?'<i class="'+p+'" style="height:'+(n/max*100)+'%" title="'+esc(name(p))+" "+n+'"><b>'+n+"</b></i>":"";
     }).join("")+"</div>";
   }).join("");
-  $("chart").innerHTML=cols+'<div class="goal" style="bottom:'+(DAILY_GOAL/max*100)+'%"></div><div class="goal floor" style="bottom:'+(FLOOR_GOAL/max*100)+'%"></div>';
+  $("chart").innerHTML=cols+'<div class="goal" style="bottom:'+(DAILY_GOAL/max*100)+'%"><span>20 full</span></div><div class="goal floor" style="bottom:'+(FLOOR_GOAL/max*100)+'%"><span>5 floor</span></div>';
   $("chart").setAttribute("role","img");
   $("chart").setAttribute("aria-label","Questions per day this week. "+PIDS.map(function(p){return name(p)+": "+L[p].week.map(function(d){return d.n;}).join(", ");}).join(". "));
   $("chartDays").innerHTML=L.a.week.map(function(d){return '<span class="'+(d.isToday?"now":"")+'">'+pretty(d.date,{weekday:"short"})+" "+(+d.date.slice(8))+"</span>";}).join("");
@@ -1148,6 +1203,7 @@ function renderVault(L){
   }).join("");
   $("vault").innerHTML=weekly+'<div class="vault-sub"><p class="hint" style="margin-bottom:4px">Every 25 total questions drops a random sub-floor box right here (Bronze at 25, Silver at 50, Gold at 75, Platinum Floor-Clear at 100). Opened boxes stay saved on this device (room sync tracks your scores, not which boxes you already unwrapped).</p>'+subHtml+'</div>';
 }
+var achFilter="all";
 function render(){
   var L=leader(),today=todayNY();
   $("leaderLine").textContent=!L.a.total&&!L.b.total?"The crown is unclaimed."
@@ -1165,22 +1221,56 @@ function render(){
   var left=7-parseDate(today).getUTCDay();
   $("weekLeft").textContent=left===1?"Last day of the week":left+" days left this week";
   var lines=systemLines();
-  $("systemLine").textContent=lines[announceIdx%lines.length];
-  if($("systemReward").hidden){$("systemReward").textContent=AI_REWARDS[announceIdx%AI_REWARDS.length];$("systemReward").hidden=false;}
+  if(Date.now()>aiPinnedUntil){
+    $("aiTag").textContent="NEW ACHIEVEMENT!";$("aiTag").classList.remove("foot-tag");
+    $("systemLine").textContent=lines[announceIdx%lines.length];
+    $("systemReward").textContent=AI_REWARDS[announceIdx%AI_REWARDS.length];$("systemReward").hidden=false;
+  }
   $("donutSpeech").textContent=donutLine();
   PIDS.forEach(function(p,i){var b=$("switchP"+(i+1));b.textContent=name(p);b.setAttribute("aria-pressed",selected===p);});
   renderFloors(L);renderCalendar();renderLog();renderVault(L);
-  $("achTitle").textContent="Achievements for "+name(selected);
-  $("achGrid").innerHTML=achievements(L[selected],selected).map(function(a,idx){
-    var on=a[3];
-    return '<div class="'+(on?"on":"")+'" data-ach-idx="'+idx+'" title="Tap to announce"><b class="ach-title">'+esc(a[0])+'<span class="ach-tag">'+(on?"Unlocked ✓":"Locked")+'</span></b><p>'+esc(a[1])+'</p><p class="ach-rew">Reward: '+esc(a[2])+'</p></div>';
-  }).join("");
+  var achP1=achievements(L.a,"p1"),achP2=achievements(L.b,"p2");
+  var cntP1=achP1.filter(function(a){return a[3];}).length,cntP2=achP2.filter(function(a){return a[3];}).length;
+  var achList=selected==="p1"?achP1:achP2;
+  var unlocked=achList.map(function(a,idx){return {a:a,idx:idx,isNew:!!justUnlocked[selected+"|"+a[0]]};}).filter(function(x){return x.a[3];});
+  unlocked.sort(function(x,y){return (y.isNew?1:0)-(x.isNew?1:0);});
+  $("achTabBtn").textContent="🏆 Achievements ("+unlocked.length+")"+(totalUnopened?" · "+totalUnopened+" 🎁":"");
+  $("arenaAchP1").textContent=name("p1")+" ("+cntP1+")";$("arenaAchP1").setAttribute("aria-pressed",selected==="p1");
+  $("arenaAchP2").textContent=name("p2")+" ("+cntP2+")";$("arenaAchP2").setAttribute("aria-pressed",selected==="p2");
+  $("achTitle").textContent="Achievements for "+name(selected)+" ("+unlocked.length+"/"+achList.length+")";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ach-filter]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-ach-filter")===achFilter);});
+  var filteredAch=achList.map(function(a,idx){return {a:a,idx:idx};}).filter(function(x){return achFilter==="all"||(achFilter==="unlocked"?x.a[3]:!x.a[3]);});
+  $("achGrid").innerHTML=filteredAch.length?filteredAch.map(function(x){
+    var a=x.a,on=a[3],isNew=!!justUnlocked[selected+"|"+a[0]];
+    return '<div class="'+(on?"on":"")+(on&&isNew?" ach-new":"")+'" data-ach-idx="'+x.idx+'" title="Tap to announce"><b class="ach-title">'+esc(a[0])+'<span class="ach-tag">'+(on?(isNew?"✨ NEW!":"Unlocked ✓"):"Locked")+'</span></b><p>'+esc(a[1])+'</p><p class="ach-rew">Reward: '+esc(a[2])+'</p></div>';
+  }).join(""):'<p class="hint ach-empty">No '+esc(achFilter)+' achievements for '+esc(name(selected))+' yet.</p>';
+  $("arenaAchTitle").textContent="🏆 Unlocked Achievements · "+name(selected);
+  $("arenaAchCount").textContent=unlocked.length+" / "+achList.length+" unlocked";
+  $("arenaAchGrid").innerHTML=unlocked.length?unlocked.map(function(x){
+    var a=x.a;
+    return '<div class="on'+(x.isNew?" ach-new":"")+'" data-ach-idx="'+x.idx+'" title="Tap to broadcast in System AI"><b class="ach-title">'+esc(a[0])+'<span class="ach-tag">'+(x.isNew?"✨ NEW!":"Unlocked ✓")+'</span></b><p>'+esc(a[1])+'</p><p class="ach-rew">Reward: '+esc(a[2])+'</p></div>';
+  }).join(""):'<p class="hint ach-empty">No achievements unlocked yet for '+esc(name(selected))+'. Log your first UWorld run above to earn <b>You Have Feet</b>.</p>';
   updateButtons();
 }
 
 /* ---------- form ---------- */
 function msg(id,text,err){var e=$(id);e.textContent=text||"";e.className="msg"+(text?(err?" err":" ok"):"");}
 function formEntry(){return data.entries[selected][$("logDate").value];}
+function updateLiveAcc(){
+  var el=$("liveAcc"),cv=$("logCompleted").value,rv=$("logCorrect").value;
+  if(cv===""&&rv===""){el.hidden=true;return;}
+  var done=Number(cv),right=Number(rv);
+  el.hidden=false;
+  if(cv!==""&&(done<0||done>MAX_Q||!Number.isInteger(done))){el.className="live-acc err";el.textContent="⚠ Completed must be a whole number (0–"+MAX_Q+").";return;}
+  if(rv!==""&&(right<0||!Number.isInteger(right))){el.className="live-acc err";el.textContent="⚠ Correct must be a whole number (0 or more).";return;}
+  if(cv!==""&&rv!==""&&right>done){el.className="live-acc err";el.textContent="⚠ Correct ("+right+") cannot exceed Completed ("+done+").";return;}
+  if(cv===""||rv===""){el.className="live-acc warn";el.textContent=cv!==""?done+" questions queued — enter how many you got correct.":"Enter total completed questions.";return;}
+  var pct=done?Math.round(right/done*100):0;
+  var status=done>=DAILY_GOAL?"★ Full clear":done>=FLOOR_GOAL?"✓ Streak safe":"Below 5-Q floor";
+  if(done>=10&&right===done) status+=" · Flawless!";
+  el.className="live-acc"+(done<FLOOR_GOAL?" warn":"");
+  el.textContent=right+"/"+done+" · "+pct+"% accuracy · "+status;
+}
 function updateButtons(){
   var e=formEntry();
   $("saveBtn").textContent=(e?"Update entry for ":"Save entry for ")+name(selected);
@@ -1192,6 +1282,7 @@ function fillForm(){
   $("logCompleted").value=e?e.completed:"";
   $("logCorrect").value=e?e.correct:"";
   updateButtons();
+  updateLiveAcc();
 }
 function setSelected(p){selected=p;saveJSON(LS_ME,p);msg("formMsg","");render();fillForm();}
 function editDay(date,p){
@@ -1299,7 +1390,7 @@ function announceRival(before){
   });
 }
 
-function announceSave(pid,date,e,before,after){
+function announceSave(pid,date,e,before,after,newlyUnlocked){
   var n=name(pid);
   var fired=0;
   if(after.level>before.level){toast("New floor!",n+" descends to Floor "+after.level+", "+floorName(after.level)+". The stairs creak. I watch your feet the entire way down. A Platinum Floor-Clear Box just dropped in the Loot Vault!","open it in Achievements → Loot Vault");fired++;}
@@ -1308,9 +1399,15 @@ function announceSave(pid,date,e,before,after){
     if(subA>subB){var sms=subA*SUBFLOOR_EVERY,st=SUB_TIERS[subTierFor(sms)];toast(st.icon+" "+st.label+" Dropped!",n+" just crossed "+sms+" total questions! A suspiciously loud "+st.label+" is shaking in the Loot Vault.",st.budget+" — open it in Achievements!");fired++;}
   }
   if(after.reward&&!before.reward){toast("Weekly Loot box!",n+" cleared "+after.need+" full days this week. The box trembles. So do I, but for unrelated reasons.",pid==="p1"?"one merch pick under $75, chosen by you":"your weekly loot box");fired++;}
+  if(newlyUnlocked&&newlyUnlocked.length){
+    var top=newlyUnlocked[newlyUnlocked.length-1];
+    var extra=newlyUnlocked.length>1?" (+"+(newlyUnlocked.length-1)+" more unlocked on your trophy shelf!)":"";
+    popAi("NEW ACHIEVEMENT! "+top[0]+" — "+top[1],"Reward: "+top[2]+extra,false,"🏆 NEW ACHIEVEMENT!",15000);
+    toast("🏆 New achievement! "+top[0],top[1],top[2]+extra);
+    fired++;
+  }
   if(fired) return;
   var loot=pick(dcc("rewards"));
-  if(before.logged===0) return toast("New achievement!","You Have Feet. "+n+" logged a first entry. I have been waiting for this. Both of you have feet, but yours are now on file.","a sense of being watched");
   if(e.completed>=10&&e.correct===e.completed) return toast("Flawless!",n+" got all "+e.completed+" correct. Show me your toes. I mean your notes.","unbearable smugness");
   if(e.completed>=40&&(!after.prevDay||after.prevDay<40)) return toast("Overachiever!",n+" did "+e.completed+". Hydrate. Stretch. Wiggle those toes before they fuse to the chair.","a concerned look");
   if(holiday(date)&&e.completed<FLOOR_GOAL) return toast("Holiday bonus!",n+" logged "+e.completed+" on "+holiday(date)+". Nothing was owed. Every question still counts toward the next floor.","festive suspicion");
@@ -1331,8 +1428,17 @@ function openSettings(){showTab("settings");msg("syncMsg","Enter your room code 
 Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){showTab(b.getAttribute("data-tab"));};});
 $("connectBtn").onclick=openSettings;
 $("lootAlertBtn").onclick=function(){showTab("achievements");setTimeout(function(){$("vault").scrollIntoView({behavior:"smooth",block:"start"});},60);};
+$("allAchBtn").onclick=function(){showTab("achievements");window.scrollTo({top:0,behavior:"smooth"});};
+$("arenaAchP1").onclick=function(){setSelected("p1");};
+$("arenaAchP2").onclick=function(){setSelected("p2");};
+$("duel").onclick=function(ev){
+  if(ev.target.closest(".sub-foot.ready")){showTab("achievements");setTimeout(function(){$("vault").scrollIntoView({behavior:"smooth",block:"start"});},60);return;}
+  var c=ev.target.closest("[data-select-player]");if(c) setSelected(c.getAttribute("data-select-player"));
+};
+Array.prototype.forEach.call(document.querySelectorAll("[data-ach-filter]"),function(b){b.onclick=function(){achFilter=b.getAttribute("data-ach-filter");render();};});
 $("vault").onclick=function(ev){var b=ev.target.closest("[data-open-box]");if(!b) return;var parts=b.getAttribute("data-open-box").split("|");openSubBox(parts[0],+parts[1]);};
 $("achGrid").onclick=function(ev){var card=ev.target.closest("[data-ach-idx]");if(!card) return;var a=achievements(leader()[selected],selected)[+card.getAttribute("data-ach-idx")];if(a) toast((a[3]?"New achievement! ":"Locked: ")+a[0],a[1],a[2]);};
+$("arenaAchGrid").onclick=function(ev){var card=ev.target.closest("[data-ach-idx]");if(!card) return;var a=achievements(leader()[selected],selected)[+card.getAttribute("data-ach-idx")];if(a){popAi("NEW ACHIEVEMENT! "+a[0]+" — "+a[1],"Reward: "+a[2],false,"🏆 ACHIEVEMENT UNLOCKED",12000);chime(false);}};
 $("sfxBtn").onclick=function(){ui.sfx=!ui.sfx;saveJSON(LS_UI,ui);applyUi();chime();};
 $("crtBtn").onclick=function(){ui.crt=!ui.crt;saveJSON(LS_UI,ui);applyUi();};
 var footIdx=0,rulingIdx=0;
@@ -1344,7 +1450,7 @@ $("footBtn").onclick=function(){
   if(ui.footTaxCount===5) txt="FIVE FOOT TAXES?! You are either dodging a 40-question block or testing my limits. I am flattered and mildly alarmed.";
   else if(ui.footTaxCount===10) txt="TEN FOOT TAXES! Congratulations, Crawler — you have officially paid more attention to this button than to renal physiology today.";
   else if(ui.footTaxCount===20) txt="TWENTY FOOT TAXES! At this point we are basically in a legal relationship. Stop clicking me and go log twenty questions.";
-  popAi(txt,pick(FOOT_PENALTIES),true,"🦶 FOOT TAX AUDIT #"+ui.footTaxCount);
+  popAi(txt,pick(FOOT_PENALTIES),true,"🦶 FOOT TAX AUDIT #"+ui.footTaxCount,10000);
   chime(ui.footTaxCount%5===0);
 };
 $("donutBtn").onclick=function(){var l=deal("donut",RULINGS.slice());$("donutSpeech").textContent=l[rulingIdx++%l.length];};
@@ -1354,7 +1460,7 @@ $("switchP2").onclick=function(){setSelected("p2");};
 $("announceBtn").onclick=function(){
   var l=systemLines();announceIdx=(announceIdx+1)%l.length;
   var tags=["NEW ACHIEVEMENT!","SYSTEM ALERT","SPONSOR BREAK","VIEWER UPDATE"];
-  popAi(l[announceIdx],pick(AI_REWARDS),false,tags[announceIdx%tags.length]);
+  popAi(l[announceIdx],pick(AI_REWARDS),false,tags[announceIdx%tags.length],10000);
 };
 $("refreshBtn").onclick=function(){
   if(cfg.room){sync();return;}
@@ -1369,8 +1475,12 @@ $("missionLog").onclick=function(ev){
   if(b.hasAttribute("data-edit")) editDay(parts[1],parts[0]);else removeEntry(parts[0],parts[1]);
 };
 $("logDate").onchange=function(){msg("formMsg","");fillForm();};
+$("dateTodayBtn").onclick=function(){$("logDate").value=todayNY();msg("formMsg","");fillForm();};
+$("dateYestBtn").onclick=function(){$("logDate").value=addDays(todayNY(),-1);msg("formMsg","");fillForm();};
+$("logCompleted").oninput=updateLiveAcc;
+$("logCorrect").oninput=updateLiveAcc;
 Array.prototype.forEach.call(document.querySelectorAll("[data-quick]"),function(b){
-  b.onclick=function(){$("logCompleted").value=b.getAttribute("data-quick");$("logCorrect").focus();};
+  b.onclick=function(){$("logCompleted").value=b.getAttribute("data-quick");updateLiveAcc();$("logCorrect").focus();};
 });
 $("deleteEntryBtn").onclick=function(){removeEntry(selected,$("logDate").value);};
 $("logForm").onsubmit=function(ev){
@@ -1382,12 +1492,15 @@ $("logForm").onsubmit=function(ev){
   if(rv===""||!Number.isInteger(right)||right<0) return msg("formMsg","Correct must be a whole number, 0 or more.",true);
   if(right>done) return msg("formMsg","Correct cannot beat completed. I cannot grade questions that do not exist.",true);
   var before=stats(selected),old=data.entries[selected][date],entry={completed:done,correct:right};
+  var beforeAch={};achievements(before,selected).forEach(function(a){if(a[3]) beforeAch[a[0]]=true;});
   data.entries[selected][date]=entry;
+  var after=stats(selected);after.prevDay=old&&old.completed;
+  var newlyUnlocked=achievements(after,selected).filter(function(a){return a[3]&&!beforeAch[a[0]];});
+  newlyUnlocked.forEach(function(a){justUnlocked[selected+"|"+a[0]]=true;});
   queue(selected,date,"put");persist();
   announceIdx=0;render();fillForm();
   msg("formMsg","Saved "+right+" of "+done+" for "+pretty(date)+".");
-  var after=stats(selected);after.prevDay=old&&old.completed;
-  announceSave(selected,date,entry,before,after);
+  announceSave(selected,date,entry,before,after,newlyUnlocked);
   sync();
 };
 
