@@ -79,6 +79,8 @@ label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bott
 .quote q{quotes:none;font:italic 700 17.5px/1.35 var(--serif);color:#451a03}
 .quote cite{display:block;margin-top:4px;font:600 11.5px var(--mono);font-style:normal;color:var(--muted)}
 .quote .qhint{font:700 10px var(--mono);color:#991b1b;background:#fef2f2;border:1px solid #fecaca;border-radius:99px;padding:1px 7px;margin-left:8px}
+.quote.qpop q,.quote.qpop cite{animation:qfade .32s ease-out}
+@keyframes qfade{from{opacity:.25;transform:translateY(2px)}to{opacity:1;transform:none}}
 .strip{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 #leaderLine{font-weight:800;font-size:16.5px;margin:0}
 .badge{font:600 12px var(--mono);padding:3px 11px;border-radius:99px;background:#f5efe3;border:1px solid var(--line2);color:var(--ink2)}
@@ -231,7 +233,7 @@ pre{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px
   #systemLine{font-size:16px}.duel,.loot,.pair{grid-template-columns:1fr;gap:0}.grid2{gap:0}.facts{gap:8px}.fields{grid-template-columns:1fr 1fr}.fields>div:first-child{grid-column:1/-1}
   .cat figure,.cat img,#donutAlt{width:92px}.cat img,#donutAlt{height:116px}.cal{gap:3px}.cal button{min-height:58px;padding:2px}.floors li{grid-template-columns:1fr 1fr}
   #refreshBtn .long{display:none}.bar-top{position:static}.tabs{flex-wrap:wrap;overflow:visible}.tabs button{padding:6px 10px}}
-@media (prefers-reduced-motion:reduce){.toast,.crown,.loot-cta,.ach div.ach-new,.live-dot{animation:none}.track i{transition:none}}
+@media (prefers-reduced-motion:reduce){.toast,.crown,.loot-cta,.ach div.ach-new,.live-dot,.quote.qpop q,.quote.qpop cite{animation:none}.track i{transition:none}}
 </style>
 </head>
 <body>
@@ -622,12 +624,22 @@ function quotePool(){
   });
   return out;
 }
-/* rotating quote pool filtered by Books Read setting; tap for the next */
-var quoteStep=0;
-function renderQuote(){
+/* rotating quote pool filtered by Books Read setting; auto-rotates & tap for the next */
+var quoteStep=0,quotePaused=false,quoteTimer=null,QUOTE_MS=7000;
+function renderQuote(animate){
   var l=quotePool(),idx=(Math.floor(Date.parse(todayNY())/864e5)+quoteStep)%l.length,b=l[idx];
+  var btn=$("quoteLine");
   $("quoteText").textContent="\u201c"+b.q+"\u201d";
   $("quoteFrom").innerHTML=esc(b.t)+" · Matt Dinniman <span class=\"qhint\">"+(idx+1)+"/"+l.length+" ↻ tap</span>";
+  if(animate&&btn){btn.classList.remove("qpop");void btn.offsetWidth;btn.classList.add("qpop");}
+}
+function resetQuoteTimer(){
+  if(quoteTimer) clearInterval(quoteTimer);
+  quoteTimer=setInterval(function(){
+    if(document.visibilityState!=="visible"||quotePaused||$("narr").hidden) return;
+    quoteStep++;
+    renderQuote(true);
+  },QUOTE_MS);
 }
 function floorName(f){
   var all=bookList().reduce(function(a,b){return a.concat(b.floors);},[]);
@@ -1443,7 +1455,11 @@ $("sfxBtn").onclick=function(){ui.sfx=!ui.sfx;saveJSON(LS_UI,ui);applyUi();chime
 $("crtBtn").onclick=function(){ui.crt=!ui.crt;saveJSON(LS_UI,ui);applyUi();};
 var footIdx=0,rulingIdx=0;
 function deal(kind,base){var books=dcc(kind).reverse(),out=[];while(books.length||base.length){if(books.length) out.push(books.shift());if(base.length) out.push(base.shift());}return out;}
-$("quoteLine").onclick=function(){quoteStep++;renderQuote();};
+$("quoteLine").onclick=function(){quoteStep++;renderQuote(true);resetQuoteTimer();};
+$("quoteLine").addEventListener("mouseenter",function(){quotePaused=true;});
+$("quoteLine").addEventListener("mouseleave",function(){quotePaused=false;});
+$("quoteLine").addEventListener("focusin",function(){quotePaused=true;});
+$("quoteLine").addEventListener("focusout",function(){quotePaused=false;});
 $("footBtn").onclick=function(){
   ui.footTaxCount=(ui.footTaxCount||0)+1;saveJSON(LS_UI,ui);applyUi();
   var l=deal("foot",FOOT.slice()),txt=l[footIdx++%l.length];
@@ -1614,6 +1630,7 @@ setPill("",cfg.room?"Syncing…":"Local mode, this browser only");
 })();
 applyUi();
 tick();
+resetQuoteTimer();
 if(cfg.room) sync();
 })();
 </script>
