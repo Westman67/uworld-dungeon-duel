@@ -58,7 +58,12 @@ h1{font-size:18px}
 .donut{background:linear-gradient(135deg,#fef3c7 0%,#fffdf7 55%,#fde68a 100%);border:2px solid #d97706;box-shadow:0 10px 26px rgba(217,119,6,.14)}
 .tag{font:700 11px var(--mono);letter-spacing:.08em;background:#b91c1c;color:#fde68a;border:1px solid #991b1b;border-radius:5px;padding:2px 8px}
 .ai .row{justify-content:space-between}
-#systemLine{font-size:16px;font-weight:600;flex:1;margin:0;min-height:3em}
+#systemLine{font-size:15.5px;font-weight:600;flex:1;margin:0;min-height:3em}
+#systemLine.aipop{animation:aipop .24s ease-out}
+@keyframes aipop{0%{transform:scale(.985);opacity:.55}100%{transform:scale(1);opacity:1}}
+.tag.foot-tag{background:#7c2d12;color:#fde68a;border-color:#9a3412}
+#systemReward{font:600 11.5px var(--mono);color:#92400e;background:rgba(254,243,199,.78);border:1px solid #fde68a;border-radius:8px;padding:6px 10px;margin:0}
+#footCount{font:700 10.5px var(--mono);opacity:.78;margin-left:4px}
 .cat{display:flex;gap:14px;align-items:flex-start}
 .cat figure{margin:0;flex:none;width:118px}
 .cat img{display:block;width:118px;height:148px;object-fit:cover;object-position:50% 30%;border-radius:14px;border:3px solid #fbbf24;background:#fde68a}
@@ -250,11 +255,12 @@ h2{margin-bottom:14px}
 <main class="wrap">
   <section class="narr" id="narr">
     <div class="ai" aria-live="polite">
-      <div class="row"><span class="tag">NEW ACHIEVEMENT!</span></div>
+      <div class="row"><span class="tag" id="aiTag">NEW ACHIEVEMENT!</span><span class="badge" id="footBadge" hidden></span></div>
       <p id="systemLine">Loading the dungeon…</p>
+      <p id="systemReward" hidden></p>
       <div class="row" style="justify-content:flex-start">
         <button type="button" id="announceBtn">Roast again</button>
-        <button type="button" id="footBtn">🦶 Foot Tax</button>
+        <button type="button" id="footBtn">🦶 Foot Tax<span id="footCount"></span></button>
       </div>
     </div>
     <div class="donut">
@@ -593,8 +599,38 @@ var FOOT=[
   "The floor demands bare effort. You did not enter the dungeon for excuses. You brought resolve and frankly magnificent plantar flexion. Press Next.",
   "Foot Tax assessed. Payment is accepted in UWorld blocks. Toes are not legal tender, although I am open to lobbying.",
   "Your feet have filed a complaint. They say you sat for three hours and reviewed nothing. I have taken their side.",
-  "Arch support check! Failed! Because you are not supporting your streak. Five questions, immediately."
+  "Arch support check! Failed! Because you are not supporting your streak. Five questions, immediately.",
+  "I just ran a high-resolution scan of your study posture. Verdict: atrocious. Verdict on your left heel: hauntingly graceful. Open a block.",
+  "Syndicate HR pulled me aside about the foot commentary. I asked them to remove their shoes and explain how they feel about 'metrics.' Anyway, log twenty.",
+  "Ten toes. Zero excuses. Wait — let me recount just to be thorough. Still ten. Still zero questions logged today. Unacceptable.",
+  "Emergency Foot Tax! You clicked this button voluntarily, which means you are either deeply procrastinating or genuinely into this. Either way, go do five questions."
 ];
+var FOOT_PENALTIES=[
+  "Penalty: One forced pedicure appreciation moment and 5 UWorld questions.",
+  "Reward: Slightly suspicious eye contact from the System AI.",
+  "Penalty: Legal has put a sticky note on your chart. I ate it.",
+  "Reward: +10 points to Charisma (toes only, does not stack with socks).",
+  "Penalty: Lose the right to complain about 'unfair answer choices' for 24 hours.",
+  "Reward: Your left pinky toe just earned a Bronze Participation Ribbon.",
+  "Penalty: Immediate mandatory hydration and one block of your weakest subject."
+];
+var AI_REWARDS=[
+  "Reward: One singular golf clap and my lingering suspicion.",
+  "Reward: A Bronze Study Box full of mild regret and caffeine crumbs.",
+  "Reward: +1 to Stamina, -2 to Dignity, net positive overall.",
+  "Reward: An official shout-out to absolutely nobody in the empty control room.",
+  "Reward: One slightly bent bookmark and a threat about tomorrow's streak.",
+  "Reward: Temporary immunity from being compared to a cocker spaniel.",
+  "Reward: Free permission to sigh dramatically while reviewing your incorrects."
+];
+function popAi(text,reward,isFoot,tagText){
+  var line=$("systemLine"),tag=$("aiTag"),rew=$("systemReward");
+  tag.textContent=tagText||(isFoot?"🦶 FOOT TAX AUDIT":"NEW ACHIEVEMENT!");
+  tag.classList.toggle("foot-tag",!!isFoot);
+  line.textContent=text;
+  line.classList.remove("aipop");void line.offsetWidth;line.classList.add("aipop");
+  if(reward){rew.textContent=reward;rew.hidden=false;}else{rew.hidden=true;}
+}
 var RULINGS=[
   "Mongo is SO pleased with your study habits. Much better than whatever those cocker spaniels in the other cohort are doing.",
   "Listen to me carefully. You are royalty in this dungeon. Hit your twenty, sit up straight, and never let the AI see you sweat.",
@@ -701,7 +737,7 @@ function openSubBox(pid,ms){
   render();
   return box;
 }
-var ui=loadJSON(LS_UI)||{}; if(typeof ui.sfx!=="boolean") ui.sfx=true; ui.crt=!!ui.crt; if(!DCC[ui.book]) ui.book=Object.keys(DCC).length; if(!ui.openedBoxes||typeof ui.openedBoxes!=="object") ui.openedBoxes={};
+var ui=loadJSON(LS_UI)||{}; if(typeof ui.sfx!=="boolean") ui.sfx=true; ui.crt=!!ui.crt; if(!DCC[ui.book]) ui.book=Object.keys(DCC).length; if(!ui.openedBoxes||typeof ui.openedBoxes!=="object") ui.openedBoxes={}; if(typeof ui.footTaxCount!=="number"||ui.footTaxCount<0) ui.footTaxCount=0;
 var audio=null;
 function chime(big){
   if(!ui.sfx) return;
@@ -725,6 +761,10 @@ function applyUi(){
   $("sfxBtn").setAttribute("aria-pressed",ui.sfx);$("sfxBtn").textContent=ui.sfx?"🔊 SFX":"🔇 SFX";
   $("crtBtn").setAttribute("aria-pressed",ui.crt);document.body.classList.toggle("crt",ui.crt);
   Array.prototype.forEach.call(document.querySelectorAll("[data-book]"),function(b){b.setAttribute("aria-pressed",+b.getAttribute("data-book")===ui.book);});
+  var fc=ui.footTaxCount||0;
+  $("footCount").textContent=fc?" ("+fc+")":"";
+  $("footBadge").hidden=!fc;
+  if(fc) $("footBadge").textContent="Foot Tax paid: "+fc+"×";
 }
 
 function $(id){return document.getElementById(id);}
@@ -1306,12 +1346,24 @@ $("crtBtn").onclick=function(){ui.crt=!ui.crt;saveJSON(LS_UI,ui);applyUi();};
 var footIdx=0,rulingIdx=0;
 function deal(kind,base){var books=dcc(kind).reverse(),out=[];while(books.length||base.length){if(books.length) out.push(books.shift());if(base.length) out.push(base.shift());}return out;}
 $("quoteLine").onclick=function(){quoteStep++;renderQuote();};
-$("footBtn").onclick=function(){var l=deal("foot",FOOT.slice());$("systemLine").textContent=l[footIdx++%l.length];chime();};
+$("footBtn").onclick=function(){
+  ui.footTaxCount=(ui.footTaxCount||0)+1;saveJSON(LS_UI,ui);applyUi();
+  var l=deal("foot",FOOT.slice()),txt=l[footIdx++%l.length];
+  if(ui.footTaxCount===5) txt="FIVE FOOT TAXES?! You are either dodging a 40-question block or testing my limits. I am flattered and mildly alarmed.";
+  else if(ui.footTaxCount===10) txt="TEN FOOT TAXES! Congratulations, Crawler — you have officially paid more attention to this button than to renal physiology today.";
+  else if(ui.footTaxCount===20) txt="TWENTY FOOT TAXES! At this point we are basically in a legal relationship. Stop clicking me and go log twenty questions.";
+  popAi(txt,pick(FOOT_PENALTIES),true,"🦶 FOOT TAX AUDIT #"+ui.footTaxCount);
+  chime(ui.footTaxCount%5===0);
+};
 $("donutBtn").onclick=function(){var l=deal("donut",RULINGS.slice());$("donutSpeech").textContent=l[rulingIdx++%l.length];};
 Array.prototype.forEach.call(document.querySelectorAll("[data-book]"),function(b){b.onclick=function(){ui.book=+b.getAttribute("data-book");saveJSON(LS_UI,ui);announceIdx=footIdx=rulingIdx=0;applyUi();render();};});
 $("switchP1").onclick=function(){setSelected("p1");};
 $("switchP2").onclick=function(){setSelected("p2");};
-$("announceBtn").onclick=function(){var l=systemLines();announceIdx=(announceIdx+1)%l.length;$("systemLine").textContent=l[announceIdx];};
+$("announceBtn").onclick=function(){
+  var l=systemLines();announceIdx=(announceIdx+1)%l.length;
+  var tags=["NEW ACHIEVEMENT!","SYSTEM ALERT","SPONSOR BREAK","VIEWER UPDATE"];
+  popAi(l[announceIdx],pick(AI_REWARDS),false,tags[announceIdx%tags.length]);
+};
 $("refreshBtn").onclick=function(){
   if(cfg.room){sync();return;}
   openSettings();
