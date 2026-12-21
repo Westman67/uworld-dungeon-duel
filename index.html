@@ -4,205 +4,211 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#eef0f6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 29V21h8v-8h8V5h10v24z' fill='%235b2bd6'/%3E%3C/svg%3E">
 <title>UWorld Dungeon Duel</title>
 <style>
-  :root{
-    --bg:#ece0c4; --bg2:#e2d2ac; --panel:#fffaf0; --panel2:#f7edd3;
-    --stone:#a68f63; --stone-dark:#6f5b38; --ink:#2e2416; --muted:#6b5b40;
-    --gold:#a87b12; --gold-bright:#e3b93e; --p1:#0e6e64; --p1-soft:#d9efea;
-    --p2:#6d28a8; --p2-soft:#ecdef8; --red:#a63a2e; --green:#2e7d32;
-    --shadow:0 2px 0 rgba(111,91,56,.35), 0 10px 24px rgba(80,62,30,.14);
-    --radius:14px;
-  }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0; color:var(--ink);
-    font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
-    background:
-      radial-gradient(1100px 500px at 50% -120px, #f7ecca 0%, transparent 60%),
-      repeating-linear-gradient(0deg, transparent 0 46px, rgba(111,91,56,.05) 46px 47px),
-      linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
-    min-height:100vh;
-    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
-  }
-  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 56px}
-  h1{font-size:clamp(28px,5vw,42px);margin:4px 0 2px;letter-spacing:.01em;text-align:center}
-  .subtitle{text-align:center;color:var(--muted);margin:0 0 16px;font-size:15px}
-  .panel{
-    background:linear-gradient(180deg,var(--panel),var(--panel2));
-    border:2px solid var(--stone); border-radius:var(--radius);
-    box-shadow:var(--shadow); padding:16px; margin:0 0 16px;
-  }
-  .panel h2{margin:0 0 10px;font-size:20px}
-  .panel h3{margin:14px 0 6px;font-size:16px}
-  p{line-height:1.5}
-  button,input,select,textarea{font:inherit;color:inherit}
-  button{
-    min-height:42px;padding:9px 16px;border-radius:10px;cursor:pointer;
-    border:2px solid var(--stone-dark);background:#fffdf6;font-weight:bold;
-    box-shadow:0 2px 0 rgba(111,91,56,.5);
-  }
-  button:active{transform:translateY(1px);box-shadow:none}
-  button.primary{background:linear-gradient(180deg,#f0cd5a,#d9a92c);border-color:#7a5c10;color:#33270a}
-  button.danger{background:#fbeae7;border-color:var(--red);color:var(--red)}
-  button.small{min-height:38px;padding:6px 12px;font-size:14px}
-  button:disabled{opacity:.55;cursor:wait}
-  input[type="text"],input[type="url"],input[type="date"],input[type="number"],input[type="password"]{
-    width:100%;min-height:44px;padding:9px 11px;border-radius:10px;
-    border:2px solid var(--stone);background:#fffdf8;
-  }
-  label{display:block;font-size:14px;font-weight:bold;margin:0 0 5px}
-  .hint{font-size:13px;color:var(--muted);line-height:1.45}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .grow{flex:1 1 auto}
-  /* System AI banner */
-  .system-banner{
-    background:linear-gradient(180deg,#3a2f1e,#2a2113);color:#f3e5bd;
-    border:2px solid #191207;border-radius:var(--radius);box-shadow:var(--shadow);
-    padding:14px 16px;margin:0 0 16px;
-  }
-  .system-banner .sys-label{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-bright);margin:0 0 5px}
-  .system-banner .sys-line{margin:0;font-size:clamp(16px,2.6vw,20px);line-height:1.45}
-  .system-banner button{margin-top:10px;background:#4a3b22;color:#f3e5bd;border-color:#191207;box-shadow:none}
-  /* Donut + leader */
-  .hero{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center}
-  .donut-box{text-align:center}
-  .donut-box svg{width:170px;max-width:100%;height:auto}
-  .donut-name{font-weight:bold;margin:2px 0 0}
-  .donut-title{color:var(--muted);font-size:13px;margin:0}
-  .speech{
-    position:relative;background:#fffdf8;border:2px solid var(--stone);
-    border-radius:14px;padding:13px 15px;font-size:17px;line-height:1.5;margin:0 0 12px;
-  }
-  .speech::before{
-    content:"";position:absolute;left:-11px;top:34px;width:16px;height:16px;
-    background:#fffdf8;border-left:2px solid var(--stone);border-bottom:2px solid var(--stone);
-    transform:rotate(45deg);
-  }
-  .leader-line{font-size:clamp(18px,3vw,24px);font-weight:bold;margin:0}
-  .leader-sub{color:var(--muted);margin:4px 0 0;line-height:1.45}
-  .sync-pill{
-    display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:bold;
-    border:2px solid var(--stone-dark);background:#fffdf6;margin-top:10px;
-  }
-  .sync-pill.ok{background:var(--p1-soft);border-color:var(--p1);color:#084f47}
-  .sync-pill.err{background:#fbeae7;border-color:var(--red);color:var(--red)}
-  .sync-pill.local{background:#fdf0d3;border-color:var(--gold);color:#6d4f08}
-  /* Scoreboard */
-  .score-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .player-card{border-radius:var(--radius);border:2px solid var(--stone);padding:15px;background:#fffdf8;position:relative}
-  .player-card.p1{border-top:8px solid var(--p1)}
-  .player-card.p2{border-top:8px solid var(--p2)}
-  .player-card.leading{box-shadow:0 0 0 3px var(--gold-bright), var(--shadow)}
-  .crown{position:absolute;top:8px;right:12px;font-size:22px;display:none}
-  .player-card.leading .crown{display:block}
-  .player-name{font-size:22px;font-weight:bold;margin:0;overflow-wrap:anywhere}
-  .player-tag{font-size:13px;color:var(--muted);margin:2px 0 12px}
-  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .stat{background:var(--panel2);border:1px solid var(--stone);border-radius:10px;padding:8px 6px;text-align:center}
-  .stat .v{font-size:21px;font-weight:bold;display:block}
-  .stat .k{font-size:11.5px;color:var(--muted);display:block;margin-top:2px;line-height:1.25}
-  .floor-line{margin:12px 0 4px;font-weight:bold}
-  .bar{height:16px;border:2px solid var(--stone-dark);border-radius:999px;background:#e9dcba;overflow:hidden}
-  .bar > div{height:100%;width:0%;transition:width .5s ease}
-  .bar .fill-p1{background:repeating-linear-gradient(45deg,var(--p1) 0 10px,#0a574f 10px 20px)}
-  .bar .fill-p2{background:repeating-linear-gradient(45deg,var(--p2) 0 10px,#571f88 10px 20px)}
-  .bar .fill-gold{background:repeating-linear-gradient(45deg,var(--gold-bright) 0 10px,var(--gold) 10px 20px)}
-  .loot{margin-top:10px;font-size:14px;line-height:1.45}
-  .loot.earned{font-weight:bold;color:#6d4f08}
-  /* Versus */
-  .vs-row{margin:0 0 14px}
-  .vs-row:last-child{margin-bottom:0}
-  .vs-head{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin:0 0 5px;flex-wrap:wrap}
-  .vs-head b.p1{color:var(--p1)} .vs-head b.p2{color:var(--p2)}
-  .vs-bars{display:grid;gap:5px}
-  /* Log form */
-  .switcher{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
-  .switcher button{font-size:16px;overflow-wrap:anywhere}
-  .switcher button[aria-pressed="true"].sel-p1{background:var(--p1);color:#fff;border-color:#084f47}
-  .switcher button[aria-pressed="true"].sel-p2{background:var(--p2);color:#fff;border-color:#4a1776}
-  .form-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
-  .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .form-msg{min-height:22px;margin:10px 0 0;font-weight:bold}
-  .form-msg.err{color:var(--red)} .form-msg.ok{color:var(--green)}
-  /* Calendar + log */
-  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-  .cal-head h2{margin:0}
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-  .cal-dow{text-align:center;font-size:12px;font-weight:bold;color:var(--muted);padding:2px 0}
-  .cal-cell{
-    min-height:58px;border:1px solid var(--stone);border-radius:9px;background:#fffdf8;
-    padding:4px;text-align:left;font-weight:normal;box-shadow:none;display:block;width:100%;
-  }
-  .cal-cell .d{font-size:13px;font-weight:bold;display:block}
-  .cal-cell.other{opacity:.38}
-  .cal-cell.today{outline:3px solid var(--gold-bright)}
-  .cal-cell.future{opacity:.45}
-  .mark{display:block;font-size:11.5px;font-weight:bold;border-radius:5px;padding:1px 4px;margin-top:3px;white-space:nowrap;overflow:hidden}
-  .mark.m1{background:var(--p1-soft);color:#084f47}
-  .mark.m2{background:var(--p2-soft);color:#4a1776}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:10px;color:var(--muted)}
-  .legend .sw{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:5px}
-  .log-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:560px;overflow:auto}
-  .log-item{border:1px solid var(--stone);border-radius:10px;background:#fffdf8;padding:9px 11px}
-  .log-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
-  .chip{font-size:12.5px;font-weight:bold;border-radius:999px;padding:3px 10px;overflow-wrap:anywhere}
-  .chip.c1{background:var(--p1-soft);color:#084f47}
-  .chip.c2{background:var(--p2-soft);color:#4a1776}
-  .log-meta{font-size:14px;margin:5px 0 0;line-height:1.45}
-  .badge{font-size:11.5px;font-weight:bold;border:1px solid var(--gold);color:#6d4f08;background:#fdf0d3;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
-  .log-actions{display:flex;gap:8px;margin-top:8px}
-  .empty{color:var(--muted);line-height:1.55;margin:0}
-  /* Achievements */
-  .ach-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-  .ach{border:1px solid var(--stone);border-radius:10px;padding:10px;background:#fffdf8;opacity:.55}
-  .ach.on{opacity:1;border-color:var(--gold);background:#fdf6dd;box-shadow:0 2px 0 rgba(168,123,18,.4)}
-  .ach .t{font-weight:bold;display:block}
-  .ach .d{font-size:13px;color:var(--muted);line-height:1.4;display:block;margin-top:3px}
-  /* Setup */
-  details.panel summary{cursor:pointer;font-size:20px;font-weight:bold;min-height:42px;display:flex;align-items:center}
-  details.panel[open] summary{margin-bottom:8px}
-  .warn{border:2px solid var(--red);background:#fdf0ec;border-radius:10px;padding:11px 13px;line-height:1.55;margin:12px 0}
-  .note{border:2px solid var(--gold);background:#fdf6dd;border-radius:10px;padding:11px 13px;line-height:1.55;margin:12px 0}
-  pre.sql{
-    background:#2a2113;color:#f3e5bd;border-radius:10px;padding:13px;overflow-x:auto;
-    font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;
-  }
-  .setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .setup-grid .full{grid-column:1/-1}
-  ol.steps{line-height:1.65;padding-left:22px;margin:8px 0}
-  .footer{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:22px}
-  @media (max-width:760px){
-    .hero{grid-template-columns:1fr;text-align:center}
-    .donut-box svg{width:140px}
-    .speech::before{display:none}
-    .score-grid,.two-col,.setup-grid{grid-template-columns:1fr}
-    .form-grid{grid-template-columns:1fr}
-    .stat-grid{grid-template-columns:repeat(3,1fr)}
-    .cal-cell{min-height:52px;padding:3px}
-    .mark{font-size:10.5px}
-  }
-  @media (prefers-reduced-motion:reduce){ .bar > div{transition:none} }
+/* Bricolage Grotesque 800, SIL Open Font License */
+@font-face{font-family:"Duel Display";font-weight:800;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{
+  --bg:#eef0f6; --paper:#fff; --ink:#1b1830; --muted:#5a5672; --line:#cbc8dc;
+  --sys:#5b2bd6; --sys-soft:#efeaff; --gold:#ffc43d; --gold-ink:#6b4a00; --gold-soft:#fff4d4;
+  --p1:#08766b; --p1-soft:#d8f1ed; --p2:#b0246f; --p2-soft:#fbe0ef; --red:#b3261e; --red-soft:#fdecea;
+  --disp:"Duel Display","Arial Black",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background-color:var(--bg);
+  background-image:linear-gradient(rgba(91,43,214,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(91,43,214,.055) 1px,transparent 1px);
+  background-size:48px 48px;padding-bottom:env(safe-area-inset-bottom,0)}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 14px 60px}
+h1,h2,h3,.num{font-family:var(--disp);font-weight:800;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,6vw,48px);letter-spacing:-.015em}
+h2{font-size:22px;margin-bottom:12px}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:0 0 8px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 15px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--gold)}
+button.quiet{border-color:var(--line);box-shadow:none;min-height:38px;padding:5px 11px;font-size:14px}
+button.danger{color:var(--red);border-color:var(--red);box-shadow:none}
+:focus-visible{outline:3px solid var(--sys);outline-offset:2px}
+input[type=text],input[type=url],input[type=date],input[type=number],input[type=password]{width:100%;min-width:0;min-height:48px;padding:9px 12px;border:2px solid var(--line);border-radius:8px;background:var(--paper)}
+input[type=number]{font-family:var(--disp);font-size:24px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+.hint{font-size:13.5px;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sync{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:13px;font-weight:700;padding:5px 11px;border-radius:99px;background:var(--gold-soft);color:var(--gold-ink);border:1px solid #e3b84a;max-width:100%}
+.pill.ok{background:var(--p1-soft);color:#05534b;border-color:var(--p1)}
+.pill.err{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+
+/* The System's message window */
+.system{background:var(--paper);border:3px solid var(--sys);border-radius:4px;box-shadow:6px 6px 0 var(--sys);margin:0 6px 22px 0}
+.system header{background:var(--sys);color:#fff;font-family:var(--disp);font-size:15px;padding:6px 14px;display:flex;justify-content:space-between;gap:10px}
+.system .body{padding:14px 16px}
+.system #systemLine{font-size:clamp(17px,2.4vw,21px);min-height:3em}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+
+/* Head to head */
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.card{background:var(--paper);border:2px solid var(--c);border-radius:12px;overflow:hidden;min-width:0}
+.card.p1{--c:var(--p1);--soft:var(--p1-soft)} .card.p2{--c:var(--p2);--soft:var(--p2-soft)}
+.card header{background:var(--c);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card header h2{margin:0;overflow-wrap:anywhere;font-size:21px}
+.crown{background:var(--gold);color:var(--ink);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.card .inner{padding:14px}
+.big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big .num{font-size:52px;color:var(--c)}
+.pips{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin:6px 0 12px}
+.pips i{height:16px;background:#e6e4ef;border-radius:2px}
+.pips i.on{background:var(--c)}
+.pips i:nth-child(5){box-shadow:3px 0 0 -1px var(--ink)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.day{text-align:center;font-size:11.5px;color:var(--muted)}
+.day b{display:grid;place-items:center;height:34px;margin-top:2px;border-radius:6px;border:2px solid var(--line);font-size:13px;color:var(--muted)}
+.day.full b{background:var(--c);border-color:var(--c);color:#fff}
+.day.floor b{background:var(--soft);border-color:var(--c);color:var(--ink)}
+.day.miss b{background:var(--red-soft);border-color:#e7aaa5;color:var(--red)}
+.day.now b{outline:3px solid var(--gold)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin:12px -14px 0;padding:10px 8px 0;text-align:center}
+.facts div{font-size:12px;color:var(--muted);line-height:1.3}
+.facts .num{display:block;font-size:22px;color:var(--ink)}
+.alert{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:var(--red-soft);color:var(--red);font-weight:700;font-size:14px}
+.alert.good{background:var(--gold-soft);color:var(--gold-ink)}
+
+/* Log form */
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.switch button{overflow-wrap:anywhere}
+.switch button[aria-pressed=true]#switchP1{background:var(--p1);border-color:var(--p1);color:#fff}
+.switch button[aria-pressed=true]#switchP2{background:var(--p2);border-color:var(--p2);color:#fff}
+.fields{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+.quick{margin-top:14px} .quick .grow{flex:1}
+.msg{min-height:1.5em;margin:10px 0 0;font-weight:700}
+.msg.err{color:var(--red)} .msg.ok{color:var(--p1)}
+
+/* Descent map */
+.floors{list-style:none;margin:0;padding:0}
+.floors li{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:10px;min-height:40px;border-top:2px solid var(--ink);padding:5px 0}
+.floors li:last-child{border-bottom:2px solid var(--ink)}
+.floors .fl{font-family:var(--disp);font-size:15px}
+.tok{display:inline-block;background:var(--p1);color:#fff;border-radius:6px;padding:2px 9px;font-size:13px;font-weight:700;margin:2px 6px 2px 0}
+.tok.p2{background:var(--p2)}
+.floors li.deep{background:var(--sys-soft)}
+.bars{display:grid;gap:8px;margin-top:12px}
+.track{height:12px;background:#e6e4ef;border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;transition:width .5s}
+
+.donut{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:center}
+.donut svg{width:130px;height:auto}
+.speech{background:var(--gold-soft);border:2px solid #e3b84a;border-radius:12px;padding:12px 14px;font-size:17px;margin:0 0 6px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.two>*{min-width:0}
+.calhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.calhead h2{margin:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dow{text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
+.cal button{display:block;min-height:56px;padding:3px;border:1px solid var(--line);box-shadow:none;font-weight:400;text-align:left;border-radius:6px;overflow:hidden}
+.cal button.other{opacity:.4}
+.cal button.today{outline:3px solid var(--gold)}
+.cal .d{font-size:12.5px;font-weight:700;display:block}
+.mark{display:block;font-size:11px;font-weight:700;border-radius:4px;padding:0 3px;margin-top:2px;white-space:nowrap;background:var(--p1-soft);color:#05534b}
+.mark.p2{background:var(--p2-soft);color:#7c154d}
+.log{list-style:none;margin:0;padding:0 4px 0 0;max-height:440px;overflow:auto}
+.log li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.log li.empty{display:block}
+.log .who{font-weight:800;color:var(--p1)} .log .who.p2{color:var(--p2)}
+.log .acts{grid-column:2;grid-row:1/span 2;display:flex;gap:6px;align-items:center}
+
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.ach div{border:2px dashed var(--line);border-radius:10px;padding:10px;color:var(--muted);font-size:13.5px}
+.ach div.on{border:2px solid #d99f16;background:var(--gold-soft);color:var(--ink)}
+.ach b{display:block;font-size:15px}
+
+details summary{cursor:pointer;font-family:var(--disp);font-size:20px;min-height:44px;display:flex;align-items:center;gap:10px}
+details details summary{font:700 15px system-ui,sans-serif}
+.warn{border:2px solid var(--red);background:var(--red-soft);border-radius:8px;padding:10px 12px;margin:12px 0}
+.stack{display:grid;gap:12px;margin:10px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+pre{background:#1b1830;color:#eeeaff;border-radius:8px;padding:12px;font-size:12px;overflow:auto;max-height:260px;white-space:pre-wrap}
+
+.toasts{position:fixed;right:12px;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none;z-index:9}
+.toast{pointer-events:auto;width:min(380px,100%);background:var(--paper);border:3px solid var(--sys);box-shadow:5px 5px 0 var(--sys);border-radius:4px;animation:pop .25s ease-out}
+.toast header{background:var(--sys);color:#fff;font-family:var(--disp);padding:5px 6px 5px 12px;display:flex;justify-content:space-between;align-items:center}
+.toast header button{min-height:32px;padding:2px 10px;box-shadow:none;border:0;background:transparent;color:#fff}
+.toast div{padding:10px 12px}
+.toast .reward{font-size:14px;color:var(--gold-ink);background:var(--gold-soft);margin:8px 0 0;padding:6px 8px;border-radius:6px}
+@keyframes pop{from{transform:translateY(16px);opacity:0}}
+
+@media (max-width:760px){
+  .duel,.two,.pair{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr 1fr}
+  .fields>div:first-child{grid-column:1/-1}
+  .donut{grid-template-columns:90px 1fr} .donut svg{width:90px}
+  .quick .grow{display:none}
+  #saveBtn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}.track i{transition:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <h1>⚔️ UWorld Dungeon Duel</h1>
-  <p class="subtitle">Two crawlers. Twenty questions a day. One very judgmental cat.</p>
+  <div class="top">
+    <div>
+      <h1>UWorld Dungeon Duel</h1>
+      <p class="hint" style="margin:4px 0 0">Two crawlers. Twenty questions a day. One very judgmental cat.</p>
+    </div>
+    <div class="sync">
+      <span class="pill" id="syncPill" role="status">Local mode</span>
+      <button type="button" class="quiet" id="refreshBtn">Refresh scores</button>
+    </div>
+  </div>
 
-  <section class="system-banner" aria-live="polite">
-    <p class="sys-label">System AI Announcement</p>
-    <p class="sys-line" id="systemLine">Loading the dungeon…</p>
-    <button type="button" class="small" id="announceBtn">Demand another announcement</button>
+  <section class="system" aria-live="polite">
+    <header><span>System AI announcement</span><span id="weekLeft"></span></header>
+    <div class="body">
+      <p id="systemLine">Loading the dungeon…</p>
+      <button type="button" class="quiet" id="announceBtn">Demand another announcement</button>
+    </div>
   </section>
 
-  <section class="panel hero">
-    <div class="donut-box">
-      <!-- Original artwork: a tiara-wearing royal cat, drawn for this page. -->
-      <svg viewBox="0 0 220 210" role="img" aria-label="Princess Donut, a fluffy royal cat wearing a gold tiara">
+  <p id="leaderLine" style="font:800 22px/1.25 var(--disp);margin-bottom:10px"></p>
+  <section class="duel" id="duel" aria-label="Head to head scoreboard"></section>
+
+  <section class="panel" id="logPanel">
+    <h2>Log your questions</h2>
+    <div class="switch" role="group" aria-label="Who is logging">
+      <button type="button" id="switchP1" aria-pressed="true"></button>
+      <button type="button" id="switchP2" aria-pressed="false"></button>
+    </div>
+    <form id="logForm" novalidate>
+      <div class="fields">
+        <div><label for="logDate">Date</label><input type="date" id="logDate" required></div>
+        <div><label for="logCompleted">Completed</label><input type="number" id="logCompleted" min="0" max="500" inputmode="numeric" required></div>
+        <div><label for="logCorrect">Correct</label><input type="number" id="logCorrect" min="0" max="500" inputmode="numeric" required></div>
+      </div>
+      <div class="row quick">
+        <button type="button" class="quiet" data-quick="5">Floor day, 5</button>
+        <button type="button" class="quiet" data-quick="20">Full clear, 20</button>
+        <button type="button" class="quiet" data-quick="40">Show-off, 40</button>
+        <span class="grow"></span>
+        <button type="button" class="quiet danger" id="deleteEntryBtn" hidden>Delete entry</button>
+        <button type="submit" class="primary" id="saveBtn">Save entry</button>
+      </div>
+      <p class="msg" id="formMsg" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="panel donut">
+    <!-- Existing page artwork -->
+    <svg viewBox="0 0 220 210" role="img" aria-label="Princess Donut, a fluffy royal cat wearing a gold tiara">
         <ellipse cx="110" cy="188" rx="72" ry="14" fill="#d8c491"/>
         <path d="M52 168 Q40 118 66 96 Q60 70 84 58 L88 34 L108 50 Q122 44 136 50 L156 34 L160 58 Q184 70 178 96 Q204 118 192 168 Q186 192 160 190 L84 190 Q58 192 52 168Z" fill="#f4ead8" stroke="#6f5b38" stroke-width="3"/>
         <path d="M66 96 Q84 84 96 96 Q84 116 68 112Z" fill="#c98d5a"/>
@@ -235,138 +241,86 @@
         <ellipse cx="166" cy="188" rx="17" ry="8" fill="#f4ead8" stroke="#6f5b38" stroke-width="2.5"/>
         <path d="M72 184 L72 190 M82 184 L82 190 M160 184 L160 190 M170 184 L170 190" stroke="#6f5b38" stroke-width="2"/>
       </svg>
-      <p class="donut-name">Princess Donut</p>
-      <p class="donut-title">Royal companion. Unimpressed.</p>
-    </div>
-    <div>
-      <p class="speech" id="donutSpeech">…</p>
-      <p class="leader-line" id="leaderLine">…</p>
-      <p class="leader-sub" id="leaderSub"></p>
-      <span class="sync-pill local" id="syncPill">Local mode</span>
-      <div class="row" style="margin-top:12px">
-        <button type="button" class="small" id="refreshBtn">↻ Refresh scores</button>
-        <button type="button" class="small" id="openSetupBtn">Settings &amp; sync setup</button>
-      </div>
-    </div>
+    <div><p class="speech" id="donutSpeech"></p><p class="hint" style="margin:0">Princess Donut, royal companion</p></div>
   </section>
 
-  <section class="score-grid" id="scoreGrid" aria-label="Head to head scoreboard"></section>
-
-  <section class="panel" aria-label="Versus bars">
-    <h2>Versus</h2>
-    <div class="vs-row">
-      <div class="vs-head"><span>Today toward 20</span><span id="vsTodayNums"></span></div>
-      <div class="vs-bars">
-        <div class="bar"><div id="vsToday1" class="fill-p1"></div></div>
-        <div class="bar"><div id="vsToday2" class="fill-p2"></div></div>
-      </div>
-    </div>
-    <div class="vs-row">
-      <div class="vs-head"><span>This week, full days toward 5 (Sunday to Saturday)</span><span id="vsWeekNums"></span></div>
-      <div class="vs-bars">
-        <div class="bar"><div id="vsWeek1" class="fill-p1"></div></div>
-        <div class="bar"><div id="vsWeek2" class="fill-p2"></div></div>
-      </div>
-    </div>
-    <p class="hint" id="weekRange" style="margin:10px 0 0"></p>
+  <section class="panel">
+    <h2>The descent</h2>
+    <p class="hint">Every 100 total questions is one level and one floor down.</p>
+    <ol class="floors" id="floors"></ol>
+    <div class="bars" id="levelBars"></div>
   </section>
 
-  <section class="panel" aria-label="Log questions">
-    <h2>Log questions</h2>
-    <p class="hint" style="margin-top:0">Pick the crawler, then enter the day. Twenty is a full clear. Five keeps the streak alive but does not count as a full day. Dates use America/New_York and cannot be in the future.</p>
-    <div class="switcher" role="group" aria-label="Choose player">
-      <button type="button" id="switchP1" class="sel-p1" aria-pressed="true"></button>
-      <button type="button" id="switchP2" class="sel-p2" aria-pressed="false"></button>
-    </div>
-    <form id="logForm" novalidate>
-      <div class="form-grid">
-        <div>
-          <label for="logDate">Date</label>
-          <input type="date" id="logDate" required>
-        </div>
-        <div>
-          <label for="logCompleted">Questions completed</label>
-          <input type="number" id="logCompleted" min="0" max="500" step="1" inputmode="numeric" placeholder="20" required>
-        </div>
-        <div>
-          <label for="logCorrect">Questions correct</label>
-          <input type="number" id="logCorrect" min="0" max="500" step="1" inputmode="numeric" placeholder="15" required>
-        </div>
-      </div>
-      <div class="quick">
-        <button type="button" class="small" data-quick="5">Floor day · 5</button>
-        <button type="button" class="small" data-quick="10">Half clear · 10</button>
-        <button type="button" class="small" data-quick="20">Full clear · 20</button>
-        <span class="grow"></span>
-        <button type="button" class="small danger" id="deleteEntryBtn" hidden>Delete this entry</button>
-        <button type="submit" class="primary" id="saveBtn">Save entry</button>
-      </div>
-      <p class="form-msg" id="formMsg" aria-live="polite"></p>
-    </form>
-  </section>
-
-  <div class="two-col">
-    <section class="panel" aria-label="History calendar">
-      <div class="cal-head">
-        <button type="button" class="small" id="calPrev" aria-label="Previous month">←</button>
+  <div class="two">
+    <section class="panel">
+      <div class="calhead">
+        <button type="button" class="quiet" id="calPrev" aria-label="Previous month">Back</button>
         <h2 id="calTitle">Calendar</h2>
-        <button type="button" class="small" id="calNext" aria-label="Next month">→</button>
+        <button type="button" class="quiet" id="calNext" aria-label="Next month">Next</button>
       </div>
-      <div class="cal-grid" id="calGrid"></div>
-      <div class="legend" id="calLegend"></div>
-      <p class="hint">Tap a day to load it into the log form. ★ means a full 20-question clear.</p>
+      <div class="cal" id="calGrid"></div>
+      <p class="hint" style="margin-top:8px">Tap a day to load it into the form. ★ marks a full clear.</p>
     </section>
-
-    <section class="panel" aria-label="Mission log">
+    <section class="panel">
       <h2>Mission log</h2>
-      <ul class="log-list" id="missionLog"></ul>
+      <ul class="log" id="missionLog"></ul>
     </section>
   </div>
 
-  <section class="panel" aria-label="Achievements">
+  <section class="panel">
+    <h2>Loot vault</h2>
+    <p class="hint">A week runs Sunday to Saturday. Five days of 20 or more opens a box.</p>
+    <div id="vault"></div>
+  </section>
+
+  <section class="panel">
     <h2 id="achTitle">Achievements</h2>
-    <div class="ach-grid" id="achGrid"></div>
+    <div class="ach" id="achGrid"></div>
   </section>
 
   <details class="panel" id="setupPanel">
-    <summary>Settings, sync &amp; GitHub setup</summary>
+    <summary>Settings and sync</summary>
+    <h3>Join the shared room</h3>
+    <p class="hint">Both of you type the same room code. That is the whole setup. Share it privately and never post it in the repo.</p>
+    <div class="stack">
+      <div><label for="cfgRoom">Room code, 12 characters or more</label><input type="password" id="cfgRoom" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <button type="button" class="primary" id="saveCfgBtn">Connect</button>
+      <button type="button" class="quiet" id="newRoomBtn">Make me a random code</button>
+      <button type="button" class="quiet" id="showRoomBtn">Show code</button>
+      <button type="button" class="quiet" id="clearCfgBtn">Disconnect</button>
+    </div>
+    <p class="msg" id="syncMsg" aria-live="polite"></p>
 
     <h3>Crawler names</h3>
-    <p class="hint">Both devices must use the exact same two names, or synced rows will not match a crawler. Renaming while synced also renames that crawler's rows in the shared room.</p>
-    <div class="setup-grid">
-      <div>
-        <label for="nameP1">Player 1 name</label>
-        <input type="text" id="nameP1" maxlength="40" autocomplete="off">
-      </div>
-      <div>
-        <label for="nameP2">Player 2 name</label>
-        <input type="text" id="nameP2" maxlength="40" autocomplete="off">
-      </div>
+    <p class="hint">Both devices must use exactly the same two names.</p>
+    <div class="pair">
+      <div><label for="nameP1">Player 1</label><input type="text" id="nameP1" maxlength="40" autocomplete="off"></div>
+      <div><label for="nameP2">Player 2</label><input type="text" id="nameP2" maxlength="40" autocomplete="off"></div>
     </div>
-    <div class="row" style="margin-top:10px">
-      <button type="button" class="small" id="saveNamesBtn">Save names</button>
-    </div>
+    <div class="row" style="margin-top:10px"><button type="button" class="quiet" id="saveNamesBtn">Save names</button></div>
 
-    <h3>Shared sync with Supabase (free)</h3>
-    <p>GitHub Pages only hosts this page. It cannot store scores, so the two of you share one small table in a free Supabase project and this page talks to it directly. Until you fill this in, the duel runs in <b>local mode</b>: both crawlers are saved in this browser only and nothing syncs.</p>
-    <ol class="steps">
-      <li>Create a free project at supabase.com.</li>
-      <li>Open the SQL Editor in that project, paste the SQL below, and run it once.</li>
-      <li>In Project Settings, then API, copy the Project URL and the anon public key.</li>
-      <li>Invent a long random room code together, something like a passphrase you would never reuse. Share it privately, never in the public repo.</li>
-      <li>Both of you open the page, enter the same URL, anon key, room code, and crawler names, then save and refresh.</li>
-      <li>To publish: put this file in a public GitHub repo as <b>index.html</b>, then turn on GitHub Pages for that repo. The page itself contains no keys. Each browser keeps its own settings.</li>
-    </ol>
-
-    <div class="warn">
-      <b>Friendly-competition security, read this.</b> The anon key is public by design and safe to paste here. The room code is the only shared secret. Anyone who has both the anon key and your room code could read, change, or delete your scores. Use a long random room code, do not reuse a password, and never commit the room code to the public GitHub repo. This setup is for two friends trash-talking over UWorld, not for anything sensitive.
-    </div>
-
+    <h3>Backup</h3>
+    <p class="hint">Export saves both crawlers to a file. Import adds those entries back and overwrites matching days.</p>
     <div class="row">
-      <button type="button" class="small" id="copySqlBtn">Copy SQL</button>
-      <span class="hint" id="copySqlMsg"></span>
+      <button type="button" class="quiet" id="exportBtn">Export backup</button>
+      <button type="button" class="quiet" id="importBtn">Import backup</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
-    <pre class="sql" id="sqlBlock">create table if not exists public.daily_logs (
+    <p class="msg" id="backupMsg" aria-live="polite"></p>
+
+    <details>
+      <summary>Advanced: use a different Supabase project</summary>
+      <div class="stack">
+        <div><label for="cfgUrl">Project URL</label><input type="url" id="cfgUrl" spellcheck="false"></div>
+        <div><label for="cfgKey">Publishable or anon key</label><input type="password" id="cfgKey" spellcheck="false" autocomplete="off"></div>
+      </div>
+      <p class="hint">Run this once in the new project's SQL editor, then press Connect.</p>
+      <button type="button" class="quiet" id="copySqlBtn">Copy SQL</button> <span class="hint" id="copySqlMsg"></span>
+      <pre id="sqlBlock">-- UWorld Dungeon Duel: shared table, access rights and room-code protection.
+-- Safe to run more than once. It never deletes rows.
+create table if not exists public.daily_logs (
   room_code   text not null,
   player_name text not null,
   log_date    date not null,
@@ -377,849 +331,594 @@
 
 alter table public.daily_logs enable row level security;
 
+-- The page connects as anon. Give it exactly the four rights it needs.
+revoke all on public.daily_logs from anon, authenticated;
+grant select, insert, update, delete on public.daily_logs to anon;
+
 drop policy if exists "anon select" on public.daily_logs;
 drop policy if exists "anon insert" on public.daily_logs;
 drop policy if exists "anon update" on public.daily_logs;
 drop policy if exists "anon delete" on public.daily_logs;
+drop policy if exists "room select" on public.daily_logs;
+drop policy if exists "room insert" on public.daily_logs;
+drop policy if exists "room update" on public.daily_logs;
+drop policy if exists "room delete" on public.daily_logs;
 
-create policy "anon select" on public.daily_logs
-  for select to anon using (true);
-create policy "anon insert" on public.daily_logs
-  for insert to anon with check (true);
-create policy "anon update" on public.daily_logs
-  for update to anon using (true) with check (true);
-create policy "anon delete" on public.daily_logs
-  for delete to anon using (true);</pre>
+-- A request only sees or touches rows whose room code it sends in the x-room-code header.
+create policy "room select" on public.daily_logs for select to anon
+  using (room_code = (nullif(current_setting('request.headers', true), '')::json -&gt;&gt; 'x-room-code'));
 
-    <div class="setup-grid">
-      <div class="full">
-        <label for="cfgUrl">Supabase project URL</label>
-        <input type="url" id="cfgUrl" placeholder="https://your-project.supabase.co" autocomplete="off" spellcheck="false">
-      </div>
-      <div class="full">
-        <label for="cfgKey">Anon public key</label>
-        <input type="password" id="cfgKey" placeholder="eyJ…" autocomplete="off" spellcheck="false">
-      </div>
-      <div class="full">
-        <label for="cfgRoom">Shared room code</label>
-        <input type="password" id="cfgRoom" placeholder="A long random passphrase only you two know" autocomplete="off">
-      </div>
-    </div>
-    <div class="row" style="margin-top:12px">
-      <button type="button" class="primary" id="saveCfgBtn">Save sync settings &amp; connect</button>
-      <button type="button" id="clearCfgBtn">Disconnect, back to local mode</button>
-    </div>
-    <p class="form-msg" id="syncMsg" aria-live="polite"></p>
+create policy "room insert" on public.daily_logs for insert to anon
+  with check (
+    room_code = (nullif(current_setting('request.headers', true), '')::json -&gt;&gt; 'x-room-code')
+    and char_length(room_code) &gt;= 12
+    and char_length(player_name) between 1 and 40
+    and completed &lt;= 500
+    and log_date &lt;= (now() at time zone 'America/New_York')::date
+  );
 
-    <h3>Backup</h3>
-    <p class="hint">Export downloads both crawlers as one JSON file. Import replaces the scores on this page, and pushes them to the shared room if sync is connected.</p>
-    <div class="row">
-      <button type="button" id="exportBtn">Export JSON backup</button>
-      <button type="button" id="importBtn">Import JSON backup</button>
-      <input type="file" id="importFile" accept=".json,application/json" hidden>
-    </div>
-    <p class="form-msg" id="backupMsg" aria-live="polite"></p>
+create policy "room update" on public.daily_logs for update to anon
+  using (room_code = (nullif(current_setting('request.headers', true), '')::json -&gt;&gt; 'x-room-code'))
+  with check (
+    room_code = (nullif(current_setting('request.headers', true), '')::json -&gt;&gt; 'x-room-code')
+    and char_length(player_name) between 1 and 40
+    and completed &lt;= 500
+    and log_date &lt;= (now() at time zone 'America/New_York')::date
+  );
+
+create policy "room delete" on public.daily_logs for delete to anon
+  using (room_code = (nullif(current_setting('request.headers', true), '')::json -&gt;&gt; 'x-room-code'));</pre>
+    </details>
+    <div class="warn">The publishable key is meant to be public. The room code is the only lock. Anyone who has it can read, change or delete your scores. This is for two friends trash-talking over UWorld, not for anything sensitive.</div>
   </details>
 
-  <p class="footer">
-    The rules of the descent: 20 questions is a full day, 5 keeps the streak, 5 full days in a Sunday to Saturday week earns the merch loot box under $75.
-    Every 100 total questions is a new level, and every level drops that crawler one floor deeper.
-  </p>
+  <p class="hint" style="text-align:center">20 is a full day. 5 keeps the streak. Never miss twice, and never double up to repay a missed day.</p>
 </main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <script>
 (function(){
-  "use strict";
-  var LS_DATA = "uworld-dungeon-duel-data-v1";
-  var LS_CFG  = "uworld-dungeon-duel-sync-v1";
-  var DAILY_GOAL = 20, FLOOR_GOAL = 5, WEEK_GOAL = 5, LEVEL_EVERY = 100;
+"use strict";
+var LS_DATA="uworld-dungeon-duel-data-v1", LS_CFG="uworld-dungeon-duel-sync-v1",
+    LS_OUT="uworld-dungeon-duel-outbox-v1", LS_ME="uworld-dungeon-duel-me-v1";
+var DAILY_GOAL=20, FLOOR_GOAL=5, WEEK_GOAL=5, LEVEL_EVERY=100, MAX_Q=500;
+/* Public by design. Row level security only returns rows for the room code sent with each request. */
+var DEFAULT_URL="https://jjrihwuffrjqmndtjaep.supabase.co";
+var DEFAULT_KEY="sb_publishable_ZxEswEPYAa71qyJh5Ifk0Q_Tn6rgtkG";
+var PIDS=["p1","p2"];
 
-  function $(id){ return document.getElementById(id); }
-  function esc(s){
-    return String(s).replace(/[&<>"']/g, function(c){
-      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function loadJSON(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
+function saveJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function isDate(s){return typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s);}
+function validEntry(e){return !!e&&Number.isInteger(e.completed)&&Number.isInteger(e.correct)&&e.completed>=0&&e.completed<=MAX_Q&&e.correct>=0&&e.correct<=e.completed;}
+function pick(list){return list[Math.floor(Math.random()*list.length)];}
+function other(pid){return pid==="p1"?"p2":"p1";}
+
+function sanitize(d){
+  var out={players:[{id:"p1",name:"Christopher"},{id:"p2",name:"Natasha Milora"}],entries:{p1:{},p2:{}}};
+  if(!d||typeof d!=="object") return out;
+  PIDS.forEach(function(pid,i){
+    var p=Array.isArray(d.players)&&d.players[i];
+    if(p&&typeof p.name==="string"&&p.name.trim()) out.players[i].name=p.name.trim().slice(0,40);
+    var src=d.entries&&d.entries[pid];
+    if(src&&typeof src==="object") Object.keys(src).forEach(function(date){
+      if(isDate(date)&&validEntry(src[date])) out.entries[pid][date]={completed:src[date].completed,correct:src[date].correct};
     });
-  }
-  function defaultData(){
-    return {
-      players:[{id:"p1",name:"Christopher"},{id:"p2",name:"Natasha Milora"}],
-      entries:{p1:{},p2:{}}
-    };
-  }
-  function loadJSON(key){
-    try{ var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
-    catch(e){ return null; }
-  }
-  function saveJSON(key,val){
-    try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
-  }
-  function validEntry(e){
-    return e && Number.isInteger(e.completed) && Number.isInteger(e.correct) &&
-      e.completed >= 0 && e.completed <= 500 && e.correct >= 0 && e.correct <= e.completed;
-  }
-  function sanitizeData(d){
-    var out = defaultData();
-    if(!d || typeof d !== "object") return out;
-    if(Array.isArray(d.players)){
-      for(var i=0;i<2;i++){
-        var p = d.players[i];
-        if(p && typeof p.name === "string" && p.name.trim()){
-          out.players[i].name = p.name.trim().slice(0,40);
-        }
-      }
-    }
-    if(d.entries && typeof d.entries === "object"){
-      ["p1","p2"].forEach(function(pid){
-        var src = d.entries[pid];
-        if(src && typeof src === "object"){
-          Object.keys(src).forEach(function(date){
-            if(/^\d{4}-\d{2}-\d{2}$/.test(date) && validEntry(src[date])){
-              out.entries[pid][date] = {completed:src[date].completed, correct:src[date].correct};
-            }
-          });
-        }
-      });
-    }
-    return out;
-  }
+  });
+  return out;
+}
 
-  var data = sanitizeData(loadJSON(LS_DATA));
-  var cfg = loadJSON(LS_CFG) || {url:"", key:"", room:""};
-  if(typeof cfg.url !== "string") cfg.url = "";
-  if(typeof cfg.key !== "string") cfg.key = "";
-  if(typeof cfg.room !== "string") cfg.room = "";
+var data=sanitize(loadJSON(LS_DATA));
+var savedCfg=loadJSON(LS_CFG)||{};
+var ownProject=!savedCfg.url||savedCfg.url===DEFAULT_URL;
+var cfg={url:savedCfg.url||DEFAULT_URL,key:ownProject?DEFAULT_KEY:savedCfg.key,room:typeof savedCfg.room==="string"?savedCfg.room:""};
+var selected=loadJSON(LS_ME)==="p2"?"p2":"p1";
+var announceIdx=0, calCursor=null, lastToday="";
 
-  var selected = "p1";
-  var announceIdx = 0;
-  var syncState = {kind:"local", text:""};
+/* ---------- dates in America/New_York ---------- */
+function todayNY(){
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+}
+function parseDate(s){var p=s.split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12));}
+function fmt(d){return d.toISOString().slice(0,10);}
+function addDays(s,n){var d=parseDate(s);d.setUTCDate(d.getUTCDate()+n);return fmt(d);}
+function pretty(s,o){return parseDate(s).toLocaleDateString("en-US",Object.assign({timeZone:"UTC"},o||{weekday:"short",month:"short",day:"numeric"}));}
+function weekStart(s){return addDays(s,-parseDate(s).getUTCDay());}
 
-  /* ---------- dates, America/New_York ---------- */
-  function todayNY(){
-    try{
-      return new Intl.DateTimeFormat("en-CA",{
-        timeZone:"America/New_York", year:"numeric", month:"2-digit", day:"2-digit"
-      }).format(new Date());
-    }catch(e){
-      var d = new Date();
-      return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-    }
+/* ---------- stats ---------- */
+function name(pid){return data.players[pid==="p1"?0:1].name;}
+function stats(pid){
+  var en=data.entries[pid], dates=Object.keys(en).sort(), today=todayNY(), ws=weekStart(today);
+  function done(d){return en[d]?en[d].completed:0;}
+  var total=0,correct=0,best=0,run=0,prev=null,fullDays=0,weeks={};
+  dates.forEach(function(d){
+    total+=en[d].completed; correct+=en[d].correct;
+    if(done(d)>=FLOOR_GOAL){run=(prev&&addDays(prev,1)===d&&done(prev)>=FLOOR_GOAL)?run+1:1;best=Math.max(best,run);}
+    prev=d;
+    if(done(d)>=DAILY_GOAL){fullDays++;var w=weekStart(d);weeks[w]=(weeks[w]||0)+1;}
+  });
+  var streak=0,cur=done(today)>=FLOOR_GOAL?today:addDays(today,-1);
+  while(done(cur)>=FLOOR_GOAL){streak++;cur=addDays(cur,-1);}
+  var week=[],weekFull=weeks[ws]||0,daysOpen=0;
+  for(var i=0;i<7;i++){
+    var d=addDays(ws,i),n=done(d);
+    var state=n>=DAILY_GOAL?"full":n>=FLOOR_GOAL?"floor":d<today?"miss":"open";
+    if(d>=today&&n<DAILY_GOAL) daysOpen++;
+    week.push({date:d,n:n,logged:!!en[d],state:state,isToday:d===today});
   }
-  function parseDate(s){
-    var p = s.split("-");
-    return new Date(Date.UTC(+p[0], +p[1]-1, +p[2], 12, 0, 0));
-  }
-  function fmtDateUTC(d){
-    return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");
-  }
-  function addDays(s,n){
-    var d = parseDate(s); d.setUTCDate(d.getUTCDate()+n); return fmtDateUTC(d);
-  }
-  function prettyDate(s){
-    return parseDate(s).toLocaleDateString("en-US",{timeZone:"UTC",weekday:"short",month:"short",day:"numeric",year:"numeric"});
-  }
-  function weekStart(s){ /* Sunday */
-    var d = parseDate(s);
-    d.setUTCDate(d.getUTCDate() - d.getUTCDay());
-    return fmtDateUTC(d);
-  }
+  var y=addDays(today,-1), started=dates.length>0&&dates[0]<=y;
+  var missedYesterday=started&&done(y)<FLOOR_GOAL;
+  var missedTwice=missedYesterday&&dates[0]<=addDays(today,-2)&&done(addDays(today,-2))<FLOOR_GOAL;
+  var level=Math.floor(total/LEVEL_EVERY)+1;
+  return {total:total,correct:correct,pct:total?Math.round(correct/total*100):null,today:done(today),
+    streak:streak,best:best,level:level,into:total%LEVEL_EVERY,toNext:LEVEL_EVERY-total%LEVEL_EVERY,
+    week:week,weekFull:weekFull,weekPossible:weekFull+daysOpen>=WEEK_GOAL,reward:weekFull>=WEEK_GOAL,
+    loot:Object.keys(weeks).filter(function(w){return weeks[w]>=WEEK_GOAL;}).sort().reverse(),
+    fullDays:fullDays,logged:dates.length,dates:dates,missedYesterday:missedYesterday,missedTwice:missedTwice};
+}
+function leader(){
+  var a=stats("p1"),b=stats("p2"),gap=Math.abs(a.total-b.total);
+  var lead=gap?(a.total>b.total?"p1":"p2"):null;
+  return {a:a,b:b,p1:a,p2:b,gap:gap,lead:lead,lose:lead?other(lead):null};
+}
 
-  /* ---------- stats ---------- */
-  function playerName(pid){
-    return pid === "p1" ? data.players[0].name : data.players[1].name;
+/* ---------- System AI and Donut (original lines) ---------- */
+function systemLines(){
+  var L=leader(),n1=name("p1"),n2=name("p2"),out=[];
+  if(!L.a.total&&!L.b.total){
+    out.push("New achievement! Two Crawlers, Zero Questions, Four Feet. Your reward is my full attention. Nobody has ever wanted that. Begin.",
+      "Welcome, Crawlers. I have reviewed the syllabus, the rules and your feet. Only one of those impressed me. Twenty questions. Go.",
+      "The scoreboard reads zero to zero. I have seen livelier contests between two mops.");
+  }else if(!L.gap){
+    out.push("Dead tie at "+L.a.total+". I demand a tiebreaker and, entirely unrelated, a better look at everyone's arches.",
+      n1+" and "+n2+" are perfectly matched. How romantic. How boring. One of you do a question before I start inventing traps.",
+      "A tie! The sponsors are leaving. One sponsor sells foot powder and was very invested in this.");
+  }else{
+    var W=name(L.lead),X=name(L.lose),w=L[L.lead],x=L[L.lose];
+    out.push("Attention, "+X+". You trail by "+L.gap+". That is not a gap. That is a lifestyle. Your toes look ashamed, and they are correct.",
+      "New achievement! "+W+" Is Winning. "+X+" Is Also Present. Reward for "+X+": a participation sock. Singular.",
+      W+" holds the crown. "+X+", your streak is "+x.streak+" and your dignity is negotiable. Put those feet flat on the floor and open a block.",
+      "I have run the numbers on "+X+". Then I ran them again, slowly, while thinking about feet. They did not improve. The numbers. The feet are lovely.",
+      W+" is on Floor "+w.level+". "+X+" is on Floor "+x.level+". There is no prize for guarding the stairwell, "+X+".",
+      "Viewers, place your bets. "+W+" leads by "+L.gap+". The smart money is on "+X+" blaming a vague question stem.");
+    if(!x.today) out.push(X+" has logged nothing today. Zero. I checked twice. I checked your feet once, for longer than was professional.");
+    if(w.today>=DAILY_GOAL&&x.today<DAILY_GOAL) out.push(W+" cleared twenty today. "+X+" cleared "+x.today+". I am not saying one of you is my favorite. I am sighing it.");
   }
-  function stats(pid){
-    var entries = data.entries[pid];
-    var dates = Object.keys(entries).sort();
-    var total = 0, correct = 0;
-    dates.forEach(function(d){ total += entries[d].completed; correct += entries[d].correct; });
-    var today = todayNY();
-    var todayCount = entries[today] ? entries[today].completed : 0;
-    var ws = weekStart(today), we = addDays(ws,6);
-    var weekFull = 0;
-    for(var i=0;i<7;i++){
-      var e = entries[addDays(ws,i)];
-      if(e && e.completed >= DAILY_GOAL) weekFull++;
-    }
-    /* current streak: run of >=5 days ending today, or yesterday if today not logged yet */
-    var streak = 0, cursor = today;
-    if(!(entries[cursor] && entries[cursor].completed >= FLOOR_GOAL)) cursor = addDays(today,-1);
-    while(entries[cursor] && entries[cursor].completed >= FLOOR_GOAL){
-      streak++; cursor = addDays(cursor,-1);
-    }
-    /* best streak */
-    var best = 0, run = 0, prev = null;
-    dates.forEach(function(d){
-      if(entries[d].completed >= FLOOR_GOAL){
-        run = (prev && addDays(prev,1) === d) ? run+1 : 1;
-        if(run > best) best = run;
-      } else { run = 0; }
-      prev = d;
+  PIDS.forEach(function(pid){
+    var s=L[pid],n=name(pid);
+    if(s.missedTwice&&s.today<FLOOR_GOAL) out.unshift("WARNING. "+n+" has missed twice. The one rule. Five questions, right now. Do not try to repay the lost days. Just crawl.");
+    else if(s.missedYesterday&&s.today<FLOOR_GOAL) out.unshift("Alert. "+n+" missed yesterday. Never miss twice. Five questions saves you. No doubling up, this is a dungeon and not a payment plan.");
+    if(s.streak>=7) out.push(n+" is on a "+s.streak+" day streak. Disgusting consistency. I may have to nerf you. Or compliment your ankles.");
+    if(s.pct!==null&&s.pct<50&&s.total>=20) out.push(n+" is at "+s.pct+"% correct. A coin would be doing about as well, and a coin does not have to read the explanations. You do.");
+    if(s.pct>=80&&s.total>=40) out.push(n+" is running "+s.pct+"% correct. Suspiciously competent. I am auditing your socks.");
+    if(s.reward) out.push("LOOT BOX! "+n+" hit five full days this week. It contains glory and one merch pick. It does not contain socks. I fought very hard for socks.");
+  });
+  out.push("Reminder. Five questions keeps a streak alive. I call this the Bare Minimum Achievement and I award it while making direct eye contact.",
+    "Every hundred questions, down a floor you go. Watch your step. I certainly will.",
+    "Legal has asked me to stop discussing your feet. I have asked Legal to take off its shoes and discuss it.",
+    "Read the explanation for the ones you got right too. Lucky guesses are just future wrong answers wearing a little hat.",
+    "Sponsor message. Is your foot tapping during a timed block? Good. Leave it. That is premium content.");
+  return out;
+}
+function donutLine(){
+  var L=leader(),me=L[selected],n=name(selected);
+  if(!L.a.total&&!L.b.total) return "Darling, I was carried into this dungeon in a tiara and neither of you has done a single question. Fix it.";
+  if(me.today>=DAILY_GOAL) return "Twenty today, "+n+". Splendid. You may admire my tiara for exactly four seconds.";
+  if(me.today>=FLOOR_GOAL) return n+", the streak survives. Now finish the twenty. A princess does not celebrate half a clear.";
+  if(me.today>0) return "Only "+me.today+" today, "+n+"? The streak needs five and my standards need twenty.";
+  if(L.lose===selected) return n+", you are behind by "+L.gap+" and have logged nothing today. I did not put on this tiara to watch a forfeit.";
+  return "Nothing logged today, "+n+". The questions will not answer themselves, and I certainly will not.";
+}
+
+function achievements(s,pid){
+  var en=data.entries[pid],list=s.dates.map(function(d){return en[d];});
+  function any(f){return list.some(f);}
+  return [
+    ["You Have Feet","Log your first entry. I noticed. I always notice.",s.logged>=1],
+    ["Barely Alive","Save a day with the 5 question floor.",any(function(e){return e.completed>=FLOOR_GOAL;})],
+    ["Full Clear","20 questions in one day.",s.fullDays>=1],
+    ["Overachiever","40 in one day. Are you okay? Are your feet okay?",any(function(e){return e.completed>=40;})],
+    ["Flawless Little Toes","A day of 10 or more with every answer correct.",any(function(e){return e.completed>=10&&e.correct===e.completed;})],
+    ["Character Development","Under half correct on 10 or more, and you logged it anyway.",any(function(e){return e.completed>=10&&e.correct*2<e.completed;})],
+    ["Three Day Crawl","Three days running at or above the floor.",s.best>=3],
+    ["One Week Unkillable","A seven day streak.",s.best>=7],
+    ["Monthly Menace","A thirty day streak.",s.best>=30],
+    ["First Descent","Reach Floor 2. Mind the stairs, mind the feet.",s.level>=2],
+    ["Deep Crawler","Reach Floor 5.",s.level>=5],
+    ["Loot Goblin","Open a weekly loot box.",s.loot.length>=1]
+  ];
+}
+
+/* ---------- toasts ---------- */
+function toast(title,body,reward){
+  var box=$("toasts"),t=document.createElement("article");
+  t.className="toast";
+  t.innerHTML="<header><span>"+esc(title)+'</span><button type="button" aria-label="Dismiss">Close</button></header><div>'+esc(body)+
+    (reward?'<p class="reward">Reward: '+esc(reward)+"</p>":"")+"</div>";
+  t.querySelector("button").onclick=function(){t.remove();};
+  box.appendChild(t);
+  while(box.children.length>2) box.firstChild.remove();
+  setTimeout(function(){t.remove();},11000);
+}
+
+/* ---------- rendering ---------- */
+function card(pid,s,L){
+  var pips="";for(var i=0;i<DAILY_GOAL;i++) pips+="<i"+(i<s.today?' class="on"':"")+"></i>";
+  var week=s.week.map(function(d){
+    var label=pretty(d.date)+", "+d.n+" questions";
+    return '<div class="day '+d.state+(d.isToday?" now":"")+'" title="'+esc(label)+'">'+pretty(d.date,{weekday:"narrow"})+"<b>"+(d.logged?d.n:d.state==="miss"?"×":"")+"</b></div>";
+  }).join("");
+  var todayText=s.today>=DAILY_GOAL?"today. Full clear!":s.today>=FLOOR_GOAL?"of 20 today. Streak safe, "+(DAILY_GOAL-s.today)+" to clear.":"of 20 today. "+(FLOOR_GOAL-s.today)+" to save the streak.";
+  var loot=s.reward?'<p class="alert good">Loot box earned this week'+(pid==="p1"?": one merch pick under $75":"")+".</p>"
+    :'<p class="hint" style="margin:0">'+s.weekFull+" of 5 full days. "+(s.weekPossible?"Loot box still in reach.":"No box this week. Fresh start Sunday.")+"</p>";
+  var alert=s.today<FLOOR_GOAL&&s.missedTwice?'<p class="alert">Missed twice. Do 5 now.</p>'
+    :s.today<FLOOR_GOAL&&s.missedYesterday?'<p class="alert">Missed yesterday. Never miss twice.</p>':"";
+  return '<article class="card '+pid+'"><header><h2>'+esc(name(pid))+"</h2>"+
+    (L.lead===pid?'<span class="crown">👑 +'+L.gap+"</span>":"")+'</header><div class="inner">'+
+    '<div class="big"><span class="num">'+s.today+"</span><span>"+todayText+"</span></div>"+
+    '<div class="pips" aria-hidden="true">'+pips+"</div>"+
+    '<div class="week">'+week+"</div>"+loot+alert+
+    '<div class="facts"><div><span class="num">'+s.streak+'</span>streak, best '+s.best+"</div>"+
+    '<div><span class="num">'+s.total+'</span>total</div>'+
+    '<div><span class="num">'+(s.pct===null?"0":s.pct)+'%</span>correct</div>'+
+    '<div><span class="num">'+s.level+"</span>level and floor</div></div></div></article>";
+}
+function renderFloors(L){
+  var max=Math.max(L.a.level,L.b.level),first=Math.max(1,Math.min(L.a.level,L.b.level)-1),last=Math.max(max+2,first+4),html="";
+  for(var f=first;f<=last;f++){
+    var here=PIDS.filter(function(p){return L[p].level===f;});
+    html+='<li class="'+(here.length?"deep":"")+'"><span class="fl">Floor '+f+"</span><span>"+
+      here.map(function(p){return '<span class="tok '+p+'">'+esc(name(p))+"</span>";}).join("")+"</span></li>";
+  }
+  $("floors").innerHTML=html;
+  $("levelBars").innerHTML=PIDS.map(function(p){
+    var s=L[p];
+    return "<div><p class=\"hint\" style=\"margin:0 0 3px\">"+esc(name(p))+": "+s.toNext+" more to reach Floor "+(s.level+1)+'</p><div class="track"><i style="width:'+s.into+"%;background:var(--"+p+')"></i></div></div>';
+  }).join("");
+}
+function renderCalendar(){
+  var today=todayNY();
+  if(!calCursor) calCursor={y:+today.slice(0,4),m:+today.slice(5,7)-1};
+  var first=new Date(Date.UTC(calCursor.y,calCursor.m,1,12));
+  $("calTitle").textContent=first.toLocaleDateString("en-US",{timeZone:"UTC",month:"long",year:"numeric"});
+  $("calNext").disabled=fmt(first).slice(0,7)>=today.slice(0,7);
+  var start=addDays(fmt(first),-first.getUTCDay()),html=["Su","Mo","Tu","We","Th","Fr","Sa"].map(function(d){return '<div class="dow">'+d+"</div>";}).join("");
+  var cells=Math.ceil((first.getUTCDay()+new Date(Date.UTC(calCursor.y,calCursor.m+1,0,12)).getUTCDate())/7)*7;
+  for(var i=0;i<cells;i++){
+    var date=addDays(start,i),marks="",label=pretty(date);
+    PIDS.forEach(function(p){
+      var e=data.entries[p][date];
+      if(!e) return;
+      marks+='<span class="mark '+p+'">'+esc(name(p).charAt(0).toUpperCase())+" "+e.completed+(e.completed>=DAILY_GOAL?"★":"")+"</span>";
+      label+=", "+name(p)+" "+e.completed;
     });
-    var level = Math.floor(total / LEVEL_EVERY) + 1;
-    return {
-      total:total, correct:correct,
-      pct: total ? Math.round(correct/total*100) : null,
-      todayCount:todayCount, weekFull:weekFull, weekStart:ws, weekEnd:we,
-      streak:streak, best:best, level:level, floor:level,
-      intoLevel: total % LEVEL_EVERY,
-      toNext: LEVEL_EVERY - (total % LEVEL_EVERY),
-      daysLogged: dates.length,
-      reward: weekFull >= WEEK_GOAL
-    };
+    html+='<button type="button" data-date="'+date+'" aria-label="'+esc(label)+'" class="'+
+      (parseDate(date).getUTCMonth()===calCursor.m?"":"other")+(date===today?" today":"")+'"'+(date>today?" disabled":"")+'><span class="d">'+(+date.slice(8))+"</span>"+marks+"</button>";
   }
-  function leaderInfo(){
-    var a = stats("p1"), b = stats("p2");
-    if(a.total === b.total) return {tie:true, a:a, b:b, gap:0};
-    var leadId = a.total > b.total ? "p1" : "p2";
-    return {
-      tie:false, a:a, b:b, leadId:leadId,
-      loseId: leadId === "p1" ? "p2" : "p1",
-      gap: Math.abs(a.total - b.total)
-    };
-  }
+  $("calGrid").innerHTML=html;
+}
+function renderLog(){
+  var rows=[];
+  PIDS.forEach(function(p){Object.keys(data.entries[p]).forEach(function(d){rows.push({p:p,d:d,e:data.entries[p][d]});});});
+  rows.sort(function(a,b){return a.d!==b.d?(a.d<b.d?1:-1):a.p.localeCompare(b.p);});
+  $("missionLog").innerHTML=rows.length?rows.slice(0,60).map(function(r){
+    var pct=r.e.completed?Math.round(r.e.correct/r.e.completed*100):0;
+    var tag=r.e.completed>=DAILY_GOAL?"Full clear":r.e.completed>=FLOOR_GOAL?"Streak saved":"Below floor";
+    var key=r.p+"|"+r.d,who=esc(name(r.p))+", "+pretty(r.d);
+    return '<li><span><span class="who '+r.p+'">'+esc(name(r.p))+'</span> <span class="hint">'+esc(pretty(r.d))+"</span></span>"+
+      "<span><b>"+r.e.correct+"/"+r.e.completed+"</b> correct, "+pct+'% <span class="hint">'+tag+"</span></span>"+
+      '<span class="acts"><button type="button" class="quiet" data-edit="'+key+'" aria-label="Edit '+who+'">Edit</button>'+
+      '<button type="button" class="quiet danger" data-del="'+key+'" aria-label="Delete '+who+'">Delete</button></span></li>';
+  }).join(""):'<li class="empty hint">No entries yet. The dungeon is silent and Donut is tapping one tiny foot. Log day one above.</li>';
+}
+function renderVault(L){
+  $("vault").innerHTML=PIDS.map(function(p){
+    var l=L[p].loot;
+    return '<p><b style="color:var(--'+p+')">'+esc(name(p))+":</b> "+(l.length?l.length+(l.length===1?" box. Week of ":" boxes. Weeks of ")+
+      l.map(function(w){return pretty(w,{month:"short",day:"numeric"});}).join(", "):"no boxes yet. The vault smells faintly of disappointment.")+"</p>";
+  }).join("");
+}
+function render(){
+  var L=leader(),today=todayNY();
+  $("leaderLine").textContent=!L.a.total&&!L.b.total?"The crown is unclaimed."
+    :!L.gap?"Dead tie at "+L.a.total+" questions each."
+    :name(L.lead)+" leads by "+L.gap+". "+name(L.lose)+" needs "+(L.gap+1)+" to steal the crown.";
+  $("duel").innerHTML=card("p1",L.a,L)+card("p2",L.b,L);
+  var left=7-parseDate(today).getUTCDay();
+  $("weekLeft").textContent=left===1?"Last day of the week":left+" days left this week";
+  var lines=systemLines();
+  $("systemLine").textContent=lines[announceIdx%lines.length];
+  $("donutSpeech").textContent=donutLine();
+  PIDS.forEach(function(p,i){var b=$("switchP"+(i+1));b.textContent=name(p);b.setAttribute("aria-pressed",selected===p);});
+  renderFloors(L);renderCalendar();renderLog();renderVault(L);
+  $("achTitle").textContent="Achievements for "+name(selected);
+  $("achGrid").innerHTML=achievements(L[selected],selected).map(function(a){
+    return '<div class="'+(a[2]?"on":"")+'"><b>'+esc(a[0])+(a[2]?" ✓":"")+"</b>"+esc(a[1])+"</div>";
+  }).join("");
+  updateButtons();
+}
 
-  /* ---------- System AI + Donut lines (original wording) ---------- */
-  function systemLines(){
-    var L = leaderInfo();
-    var n1 = playerName("p1"), n2 = playerName("p2");
-    var lines = [];
-    if(L.tie && L.a.total === 0){
-      lines.push("New achievement. Two crawlers, zero questions, four feet. The dungeon is thrilled. The feet are noted. Begin.");
-      lines.push("Welcome, crawlers. The System has reviewed your footwear situation and filed it under Motivation. Twenty questions. Go.");
-      lines.push("No scores yet. Somewhere, a loot box gathers dust and judges your shoes. Correct this.");
-    } else if(L.tie){
-      lines.push("Dead tie at " + L.a.total + " questions. The System demands a tiebreaker and, unrelatedly, has opinions about both of your feet.");
-      lines.push(n1 + " and " + n2 + " are perfectly matched. The dungeon yawns. One of you, do a question. Any question.");
-      lines.push("Tied. The leaderboard is a flat line and the System is bored. Bored Systems invent achievements. You do not want that.");
-    } else {
-      var lead = playerName(L.leadId), lose = playerName(L.loseId);
-      var ls = L.leadId === "p1" ? L.a : L.b;
-      var ws = L.loseId === "p1" ? L.a : L.b;
-      lines.push("New achievement. " + lead + " leads by " + L.gap + ". " + lose + ", the System has seen houseplants with more forward momentum. And nicer feet.");
-      lines.push(lead + " is on Floor " + ls.floor + ". " + lose + " is on Floor " + ws.floor + ", presumably admiring the ceiling. Questions, crawler. Twenty of them.");
-      lines.push("Attention, " + lose + ". The gap is " + L.gap + " questions. That is not a gap, that is a lifestyle. The System suggests fewer foot selfies, more UWorld.");
-      lines.push(lead + " holds the crown. " + lose + ", your streak is " + ws.streak + " and your dignity is negotiable. Log something.");
-      if(ws.todayCount === 0){
-        lines.push(lose + " has logged nothing today. Zero. The System checked twice and then checked your feet, which were also doing nothing.");
-      }
-      if(ls.todayCount >= DAILY_GOAL && ws.todayCount < DAILY_GOAL){
-        lines.push(lead + " cleared twenty today. " + lose + " cleared " + ws.todayCount + ". The System is not saying the crown fits one head better. The crown is saying it.");
-      }
-    }
-    lines.push("Reminder. Five questions keeps a streak alive. The System calls this the Bare Minimum Achievement and awards it with visible reluctance.");
-    lines.push("Every hundred questions, down a floor you go. The stairs are steep, the lighting is dramatic, and yes, the System is watching your feet on every step.");
-    lines.push("Five full days this week earns a merch loot box under seventy five dollars. Legal vetoed the alternative loot. You know the one. Feet were involved.");
-    return lines;
-  }
-  function donutLine(){
-    var L = leaderInfo();
-    var me = selected === "p1" ? L.a : L.b;
-    var name = playerName(selected);
-    if(L.tie && L.a.total === 0){
-      return "Darling, I have been carried into this dungeon in a tiara and neither of you has done a single question. Correct this immediately.";
-    }
-    if(me.todayCount >= DAILY_GOAL){
-      return "Twenty today, " + name + ". Acceptable. I shall permit the dungeon to applaud, quietly, so as not to startle me.";
-    }
-    if(me.todayCount >= FLOOR_GOAL){
-      return name + ", the floor is saved and the streak survives. Now finish the twenty. A princess does not celebrate half a clear.";
-    }
-    if(me.todayCount > 0){
-      return "Only " + me.todayCount + " today, " + name + "? The streak needs five and my standards need twenty. Both of us are waiting.";
-    }
-    if(!L.tie && L.loseId === selected){
-      return name + ", you are losing by " + L.gap + " and have logged nothing today. I did not put on this tiara to watch a forfeit.";
-    }
-    return "Nothing logged today, " + name + ". The questions will not answer themselves, and I certainly will not answer them for you.";
-  }
+/* ---------- form ---------- */
+function msg(id,text,err){var e=$(id);e.textContent=text||"";e.className="msg"+(text?(err?" err":" ok"):"");}
+function formEntry(){return data.entries[selected][$("logDate").value];}
+function updateButtons(){
+  var e=formEntry();
+  $("saveBtn").textContent=(e?"Update entry for ":"Save entry for ")+name(selected);
+  $("deleteEntryBtn").hidden=!e;
+}
+/* Always reset both boxes, so one day's numbers never carry over to another day or crawler. */
+function fillForm(){
+  var e=formEntry();
+  $("logCompleted").value=e?e.completed:"";
+  $("logCorrect").value=e?e.correct:"";
+  updateButtons();
+}
+function setSelected(p){selected=p;saveJSON(LS_ME,p);msg("formMsg","");render();fillForm();}
+function editDay(date,p){
+  if(p&&p!==selected) setSelected(p);
+  $("logDate").value=date;fillForm();
+  $("logPanel").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function persist(){saveJSON(LS_DATA,data);}
 
-  /* ---------- rendering ---------- */
-  function statBox(v,k){
-    return '<div class="stat"><span class="v">'+esc(v)+'</span><span class="k">'+esc(k)+'</span></div>';
-  }
-  function playerCard(pid, s, isLeading){
-    var cls = pid === "p1" ? "p1" : "p2";
-    var fill = pid === "p1" ? "fill-p1" : "fill-p2";
-    var pct = Math.min(100, Math.round(s.intoLevel / LEVEL_EVERY * 100));
-    var loot = s.reward
-      ? '<p class="loot earned">🎁 Merch loot box earned this week, under $75. The System wanted to add socks. Legal said no.</p>'
-      : '<p class="loot">🎁 Loot box at 5 full days this week. Currently ' + s.weekFull + ' of 5.</p>';
-    return '<article class="player-card '+cls+(isLeading?" leading":"")+'">' +
-      '<span class="crown" aria-hidden="true">👑</span>' +
-      '<p class="player-name">'+esc(playerName(pid))+'</p>' +
-      '<p class="player-tag">'+(pid==="p1"?"Player 1":"Player 2")+' · Level '+s.level+' · Floor '+s.floor+' of the dungeon</p>' +
-      '<div class="stat-grid">' +
-        statBox(s.todayCount+" / 20","today") +
-        statBox(s.streak, s.streak===1?"day streak":"day streak") +
-        statBox(s.best,"best streak") +
-        statBox(s.weekFull+" / 5","full days this week") +
-        statBox(s.total,"total questions") +
-        statBox(s.pct===null?"—":s.pct+"%","correct") +
-      '</div>' +
-      '<p class="floor-line">⬇️ '+s.intoLevel+' / 100 toward Level '+(s.level+1)+' and Floor '+(s.floor+1)+'</p>' +
-      '<div class="bar"><div class="'+fill+'" style="width:'+pct+'%"></div></div>' +
-      '<p class="hint" style="margin:6px 0 0">'+s.toNext+' more questions to descend.</p>' +
-      loot +
-    '</article>';
-  }
-
-  var calCursor = null; /* {y, m} m is 0-based */
-  function renderCalendar(){
-    var today = todayNY();
-    if(!calCursor){
-      var p = today.split("-");
-      calCursor = {y:+p[0], m:+p[1]-1};
-    }
-    var first = new Date(Date.UTC(calCursor.y, calCursor.m, 1, 12));
-    $("calTitle").textContent = first.toLocaleDateString("en-US",{timeZone:"UTC",month:"long",year:"numeric"});
-    var startOffset = first.getUTCDay();
-    var gridStart = fmtDateUTC(new Date(Date.UTC(calCursor.y, calCursor.m, 1-startOffset, 12)));
-    var html = ["Su","Mo","Tu","We","Th","Fr","Sa"].map(function(d){
-      return '<div class="cal-dow">'+d+'</div>';
-    }).join("");
-    var init1 = (playerName("p1").trim()[0] || "1").toUpperCase();
-    var init2 = (playerName("p2").trim()[0] || "2").toUpperCase();
-    for(var i=0;i<42;i++){
-      var date = addDays(gridStart,i);
-      var d = parseDate(date);
-      var inMonth = d.getUTCMonth() === calCursor.m;
-      var e1 = data.entries.p1[date], e2 = data.entries.p2[date];
-      var cls = "cal-cell" + (inMonth?"":" other") + (date===today?" today":"") + (date>today?" future":"");
-      html += '<button type="button" class="'+cls+'" data-cal-date="'+date+'" aria-label="'+esc(prettyDate(date))+'">' +
-        '<span class="d">'+d.getUTCDate()+'</span>' +
-        (e1 ? '<span class="mark m1">'+esc(init1)+' '+e1.completed+(e1.completed>=DAILY_GOAL?" ★":"")+'</span>' : "") +
-        (e2 ? '<span class="mark m2">'+esc(init2)+' '+e2.completed+(e2.completed>=DAILY_GOAL?" ★":"")+'</span>' : "") +
-      '</button>';
-    }
-    $("calGrid").innerHTML = html;
-    $("calLegend").innerHTML =
-      '<span><span class="sw" style="background:var(--p1-soft);border:1px solid var(--p1)"></span>'+esc(playerName("p1"))+'</span>' +
-      '<span><span class="sw" style="background:var(--p2-soft);border:1px solid var(--p2)"></span>'+esc(playerName("p2"))+'</span>';
-    Array.prototype.forEach.call($("calGrid").querySelectorAll("[data-cal-date]"), function(btn){
-      btn.addEventListener("click", function(){
-        var date = btn.getAttribute("data-cal-date");
-        if(date > todayNY()){ setFormMsg("That day has not happened yet. Even the System cannot log the future.", true); return; }
-        $("logDate").value = date;
-        prefillForm();
-        $("logForm").scrollIntoView({behavior:"smooth", block:"center"});
-      });
-    });
-  }
-
-  function renderLog(){
-    var rows = [];
-    ["p1","p2"].forEach(function(pid){
-      Object.keys(data.entries[pid]).forEach(function(date){
-        rows.push({pid:pid, date:date, e:data.entries[pid][date]});
-      });
-    });
-    rows.sort(function(a,b){
-      if(a.date !== b.date) return a.date < b.date ? 1 : -1;
-      return a.pid < b.pid ? -1 : 1;
-    });
-    if(!rows.length){
-      $("missionLog").innerHTML = '<li class="empty">No entries yet. The dungeon is silent, the loot box is sealed, and Princess Donut is tapping one tiny foot. Log day one above.</li>';
-      return;
-    }
-    var shown = rows.slice(0,60);
-    $("missionLog").innerHTML = shown.map(function(r){
-      var badge = r.e.completed >= DAILY_GOAL ? '<span class="badge">Full clear ★</span>'
-        : r.e.completed >= FLOOR_GOAL ? '<span class="badge">Streak saved</span>'
-        : '<span class="badge">Below floor</span>';
-      var pct = r.e.completed ? Math.round(r.e.correct/r.e.completed*100) : 0;
-      return '<li class="log-item">' +
-        '<div class="log-top"><span class="chip '+(r.pid==="p1"?"c1":"c2")+'">'+esc(playerName(r.pid))+'</span>' +
-        '<span class="hint">'+esc(prettyDate(r.date))+'</span></div>' +
-        '<p class="log-meta"><b>'+r.e.completed+'</b> completed · <b>'+r.e.correct+'</b> correct ('+pct+'%)'+badge+'</p>' +
-        '<div class="log-actions">' +
-          '<button type="button" class="small" data-edit="'+r.pid+'|'+r.date+'">Edit</button>' +
-          '<button type="button" class="small danger" data-del="'+r.pid+'|'+r.date+'">Delete</button>' +
-        '</div></li>';
-    }).join("") + (rows.length > 60 ? '<li class="hint">Showing the latest 60 of '+rows.length+' entries.</li>' : "");
-    Array.prototype.forEach.call($("missionLog").querySelectorAll("[data-edit]"), function(btn){
-      btn.addEventListener("click", function(){
-        var parts = btn.getAttribute("data-edit").split("|");
-        setSelected(parts[0]);
-        $("logDate").value = parts[1];
-        prefillForm();
-        $("logForm").scrollIntoView({behavior:"smooth", block:"center"});
+/* ---------- sync: writes go into an outbox first, so a failed or offline save is never lost ---------- */
+function outbox(){return loadJSON(LS_OUT)||{};}
+function queue(pid,date,op){
+  var box=outbox(),k=pid+"|"+date;
+  if(op==="del"&&!cfg.room) delete box[k];
+  else box[k]={pid:pid,date:date,op:op,room:cfg.room,entry:data.entries[pid][date]||null,id:Date.now()+"-"+Math.random()};
+  saveJSON(LS_OUT,box);
+}
+function unqueue(item){
+  var box=outbox(),k=item.pid+"|"+item.date;
+  if(box[k]&&box[k].id===item.id){delete box[k];saveJSON(LS_OUT,box);}
+}
+function baseUrl(u){return (u||"").trim().replace(/\/+$/,"").replace(/\/rest\/v1$/,"");}
+function api(c,query,opts){
+  var h={"apikey":c.key,"x-room-code":c.room,"Content-Type":"application/json"};
+  if(c.key.indexOf("eyJ")===0) h.Authorization="Bearer "+c.key;
+  if(opts&&opts.prefer) h.Prefer=opts.prefer;
+  return fetch(baseUrl(c.url)+"/rest/v1/daily_logs"+query,{method:(opts&&opts.method)||"GET",headers:h,body:opts&&opts.body,cache:"no-store"})
+    .then(function(res){
+      return res.text().then(function(t){
+        if(res.ok) return t?JSON.parse(t):null;
+        var detail=t.slice(0,160);try{detail=JSON.parse(t).message||detail;}catch(e){}
+        var err=new Error("Supabase said "+res.status+": "+detail);err.status=res.status;throw err;
       });
     });
-    Array.prototype.forEach.call($("missionLog").querySelectorAll("[data-del]"), function(btn){
-      btn.addEventListener("click", function(){
-        var parts = btn.getAttribute("data-del").split("|");
-        deleteEntry(parts[0], parts[1]);
-      });
+}
+function eq(v){return "eq."+encodeURIComponent(v);}
+function rowQuery(c,pid,date){return "?room_code="+eq(c.room)+"&player_name="+eq(name(pid))+"&log_date="+eq(date);}
+function send(c,item){
+  if(item.op==="del") return api(c,rowQuery(c,item.pid,item.date),{method:"DELETE"});
+  return api(c,"",{method:"POST",prefer:"resolution=merge-duplicates,return=minimal",
+    body:JSON.stringify({room_code:c.room,player_name:name(item.pid),log_date:item.date,completed:item.entry.completed,correct:item.entry.correct})});
+}
+function setPill(kind,text){$("syncPill").className="pill "+kind;$("syncPill").textContent=text;}
+
+var chain=Promise.resolve(), hasPulled=false;
+function sync(){chain=chain.then(doSync,doSync);return chain;}
+function doSync(){
+  if(!cfg.room){setPill("","Local mode, this browser only");return Promise.resolve(false);}
+  var c={url:cfg.url,key:cfg.key,room:cfg.room},rejected="";
+  function toRows(rows){
+    var fresh={p1:{},p2:{}},ignored=0;
+    rows.forEach(function(r){
+      var p=r.player_name===name("p1")?"p1":r.player_name===name("p2")?"p2":null,e={completed:r.completed,correct:r.correct};
+      if(p&&isDate(r.log_date)&&validEntry(e)) fresh[p][r.log_date]=e;else ignored++;
     });
+    return {entries:fresh,ignored:ignored};
   }
-
-  function renderAchievements(s){
-    $("achTitle").textContent = "Achievements · " + playerName(selected);
-    var ach = [
-      {t:"🦶 You Have Feet", d:"Log your first entry. The System has noticed. That is all.", on:s.daysLogged>=1},
-      {t:"🛡️ Floor Saved", d:"Hit the 5 question floor in a day and keep the streak breathing.", on:Object.keys(data.entries[selected]).some(function(d){return data.entries[selected][d].completed>=FLOOR_GOAL;})},
-      {t:"⚔️ Full Clear", d:"Finish 20 in a single day.", on:Object.keys(data.entries[selected]).some(function(d){return data.entries[selected][d].completed>=DAILY_GOAL;})},
-      {t:"🔥 Three Day Streak", d:"Three straight days at or above the floor.", on:s.best>=3},
-      {t:"⬇️ First Descent", d:"Reach Level 2 and drop to Floor 2. Mind the stairs, mind the feet.", on:s.level>=2},
-      {t:"🎁 Loot Box", d:"Five full days in one Sunday to Saturday week. Merch under $75.", on:s.reward}
-    ];
-    $("achGrid").innerHTML = ach.map(function(a){
-      return '<div class="ach'+(a.on?" on":"")+'"><span class="t">'+esc(a.t)+(a.on?" ✓":"")+'</span><span class="d">'+esc(a.d)+'</span></div>';
-    }).join("");
-  }
-
-  function renderSyncPill(){
-    var pill = $("syncPill");
-    pill.className = "sync-pill " + (syncState.kind==="ok"?"ok":syncState.kind==="err"?"err":"local");
-    pill.textContent = syncState.text;
-  }
-
-  function render(){
-    var L = leaderInfo();
-    $("scoreGrid").innerHTML =
-      playerCard("p1", L.a, !L.tie && L.leadId==="p1") +
-      playerCard("p2", L.b, !L.tie && L.leadId==="p2");
-    $("vsToday1").style.width = Math.min(100, L.a.todayCount/DAILY_GOAL*100) + "%";
-    $("vsToday2").style.width = Math.min(100, L.b.todayCount/DAILY_GOAL*100) + "%";
-    $("vsWeek1").style.width = Math.min(100, L.a.weekFull/WEEK_GOAL*100) + "%";
-    $("vsWeek2").style.width = Math.min(100, L.b.weekFull/WEEK_GOAL*100) + "%";
-    $("vsTodayNums").innerHTML = '<b class="p1">'+esc(playerName("p1"))+' '+L.a.todayCount+'</b> · <b class="p2">'+esc(playerName("p2"))+' '+L.b.todayCount+'</b>';
-    $("vsWeekNums").innerHTML = '<b class="p1">'+esc(playerName("p1"))+' '+L.a.weekFull+'</b> · <b class="p2">'+esc(playerName("p2"))+' '+L.b.weekFull+'</b>';
-    $("weekRange").textContent = "This week runs " + prettyDate(L.a.weekStart) + " to " + prettyDate(L.a.weekEnd) + ". Today is " + prettyDate(todayNY()) + " in New York.";
-    if(L.tie && L.a.total===0){
-      $("leaderLine").textContent = "No leader yet. The crown sits unworn.";
-      $("leaderSub").textContent = "First to log takes the early lead. Princess Donut is pretending not to care.";
-    } else if(L.tie){
-      $("leaderLine").textContent = "Dead tie at " + L.a.total + " questions each.";
-      $("leaderSub").textContent = "The crown is being held by the System until one of you breaks the tie.";
-    } else {
-      $("leaderLine").textContent = "👑 " + playerName(L.leadId) + " leads by " + L.gap + (L.gap===1?" question.":" questions.");
-      $("leaderSub").textContent = playerName(L.loseId) + " needs " + (L.gap+1) + " more than " + playerName(L.leadId) + " to steal the crown. Leader is decided by total questions.";
-    }
-    var lines = systemLines();
-    $("systemLine").textContent = lines[announceIdx % lines.length];
-    $("donutSpeech").textContent = "“" + donutLine() + "”";
-    $("switchP1").textContent = playerName("p1");
-    $("switchP2").textContent = playerName("p2");
-    $("switchP1").setAttribute("aria-pressed", selected==="p1" ? "true" : "false");
-    $("switchP2").setAttribute("aria-pressed", selected==="p2" ? "true" : "false");
-    renderCalendar();
-    renderLog();
-    renderAchievements(selected==="p1" ? L.a : L.b);
-    renderSyncPill();
-    updateSaveButton();
-  }
-
-  /* ---------- form ---------- */
-  function setFormMsg(msg, isErr){
-    var el = $("formMsg");
-    el.textContent = msg || "";
-    el.className = "form-msg" + (msg ? (isErr ? " err" : " ok") : "");
-  }
-  function setSyncMsg(msg, isErr){
-    var el = $("syncMsg");
-    el.textContent = msg || "";
-    el.className = "form-msg" + (msg ? (isErr ? " err" : " ok") : "");
-  }
-  function setSelected(pid){
-    selected = pid;
-    render();
-    prefillForm();
-  }
-  function currentFormEntry(){
-    var date = $("logDate").value;
-    return date ? data.entries[selected][date] : null;
-  }
-  function updateSaveButton(){
-    var e = currentFormEntry();
-    $("saveBtn").textContent = (e ? "Update entry for " : "Save entry for ") + playerName(selected);
-    $("deleteEntryBtn").hidden = !e;
-  }
-  function prefillForm(){
-    var e = currentFormEntry();
-    if(e){
-      $("logCompleted").value = e.completed;
-      $("logCorrect").value = e.correct;
-    }
-    updateSaveButton();
-  }
-  function persistLocal(){ saveJSON(LS_DATA, data); }
-
-  function celebrate(pid, date, entry, prevTotal){
-    var s = stats(pid);
-    var prevLevel = Math.floor(prevTotal / LEVEL_EVERY) + 1;
-    if(s.level > prevLevel){
-      return "⬇️ Level up. " + playerName(pid) + " is now Level " + s.level + " and descends to Floor " + s.floor + ". The System applauds with both hands and, regrettably, both feet.";
-    }
-    if(entry.completed >= DAILY_GOAL){
-      return "★ Full clear for " + playerName(pid) + " on " + prettyDate(date) + ". Twenty down. The dungeon pretends it is not impressed.";
-    }
-    if(entry.completed >= FLOOR_GOAL){
-      return "Streak saved for " + playerName(pid) + ". The Bare Minimum Achievement glows faintly, like a nightlight of shame.";
-    }
-    return "Logged for " + playerName(pid) + ". Below the 5 question floor, so the streak gets no help from " + prettyDate(date) + ".";
-  }
-
-  /* ---------- Supabase REST sync ---------- */
-  function normalizeUrl(u){
-    u = (u || "").trim().replace(/\/+$/,"");
-    u = u.replace(/\/rest\/v1$/,"");
-    return u;
-  }
-  function isConfigured(){
-    return !!(normalizeUrl(cfg.url) && cfg.key.trim() && cfg.room.trim());
-  }
-  function apiBase(){ return normalizeUrl(cfg.url) + "/rest/v1/daily_logs"; }
-  function apiHeaders(extra){
-    var h = {
-      "apikey": cfg.key.trim(),
-      "Authorization": "Bearer " + cfg.key.trim(),
-      "Content-Type": "application/json"
-    };
-    if(extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
-    return h;
-  }
-  function rowFor(pid, date){
-    var e = data.entries[pid][date];
-    return {
-      room_code: cfg.room.trim(),
-      player_name: playerName(pid),
-      log_date: date,
-      completed: e.completed,
-      correct: e.correct
-    };
-  }
-  function fetchErrText(res, bodyText){
-    var detail = "";
-    try{
-      var j = JSON.parse(bodyText);
-      detail = j.message || j.hint || j.details || "";
-    }catch(e){ detail = (bodyText || "").slice(0,160); }
-    return "Supabase said " + res.status + (detail ? ": " + detail : "") +
-      ". Check the project URL, anon key, room code, and that the SQL ran.";
-  }
-  function setSync(kind, text){
-    syncState = {kind:kind, text:text};
-    renderSyncPill();
-  }
-  function refreshFromServer(){
-    if(!isConfigured()){
-      setSync("local", "Local mode · not synced. Scores live in this browser only.");
-      return Promise.resolve(false);
-    }
-    setSync("local", "Syncing with the shared room…");
-    var url = apiBase() + "?room_code=eq." + encodeURIComponent(cfg.room.trim()) +
-      "&select=player_name,log_date,completed,correct&order=log_date.asc";
-    return fetch(url, {headers: apiHeaders()}).then(function(res){
-      return res.text().then(function(text){
-        if(!res.ok) throw new Error(fetchErrText(res, text));
-        var rows = JSON.parse(text || "[]");
-        var fresh = {p1:{}, p2:{}};
-        var ignored = 0;
-        rows.forEach(function(r){
-          var pid = r.player_name === playerName("p1") ? "p1"
-                  : r.player_name === playerName("p2") ? "p2" : null;
-          var entry = {completed:r.completed, correct:r.correct};
-          if(pid && /^\d{4}-\d{2}-\d{2}$/.test(r.log_date) && validEntry(entry)){
-            fresh[pid][r.log_date] = entry;
-          } else { ignored++; }
+  function pull(){return api(c,"?select=player_name,log_date,completed,correct&room_code="+eq(c.room)+"&order=log_date.desc&limit=1000").then(toRows);}
+  setPill("","Syncing…");
+  return pull().then(function(first){
+    var box=outbox();
+    return Object.keys(box).reduce(function(p,k){
+      var item=box[k];
+      return p.then(function(){
+        if(item.room&&item.room!==c.room) return;
+        /* Entries made before joining a room never overwrite what is already in it. */
+        if(!item.room&&first.entries[item.pid][item.date]){unqueue(item);return;}
+        return send(c,item).then(function(){unqueue(item);},function(err){
+          if(err.status===400||err.status===409){unqueue(item);rejected=err.message;}else throw err;
         });
-        data.entries = fresh;
-        persistLocal();
-        render(); prefillForm();
-        var when = new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
-        setSync("ok", "Synced · shared room · refreshed " + when +
-          (ignored ? " · " + ignored + " row(s) ignored, check both devices use the same names" : ""));
-        return true;
       });
-    }).catch(function(err){
-      setSync("err", "Sync error · showing this browser's copy. " + err.message);
-      setSyncMsg(err.message, true);
-      return false;
+    },Promise.resolve()).then(pull);
+  }).then(function(res){
+    if(c.room!==cfg.room) return false;
+    var before=data.entries;
+    data.entries=res.entries;
+    var box=outbox();
+    Object.keys(box).forEach(function(k){
+      var it=box[k];if(it.room!==c.room) return;
+      if(it.op==="del") delete data.entries[it.pid][it.date];else data.entries[it.pid][it.date]=it.entry;
     });
-  }
-  function upsertRemote(pid, date){
-    if(!isConfigured()) return Promise.resolve(true);
-    return fetch(apiBase(), {
-      method:"POST",
-      headers: apiHeaders({"Prefer":"resolution=merge-duplicates,return=minimal"}),
-      body: JSON.stringify(rowFor(pid, date))
-    }).then(function(res){
-      return res.text().then(function(text){
-        if(!res.ok) throw new Error(fetchErrText(res, text));
-        setSync("ok", "Synced · saved to the shared room just now.");
-        return true;
+    if(hasPulled) announceRival(before);
+    hasPulled=true;persist();
+    var typing=/^log(Completed|Correct)$/.test((document.activeElement||{}).id||"");
+    render();if(!typing) fillForm();
+    var when=new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+    if(rejected) setPill("err","The room rejected an entry. "+rejected);
+    else if(res.ignored) setPill("err",res.ignored+" rows ignored. Check both devices use the same names.");
+    else setPill("ok","Synced "+when);
+    return true;
+  }).catch(function(err){
+    var waiting=Object.keys(outbox()).length;
+    setPill("err","Sync failed"+(waiting?", "+waiting+" waiting to send":""));
+    msg("syncMsg",err.message,true);
+    return false;
+  });
+}
+function announceRival(before){
+  var p=other(selected);
+  Object.keys(data.entries[p]).some(function(d){
+    var e=data.entries[p][d],o=before[p][d];
+    if(o&&o.completed===e.completed&&o.correct===e.correct) return false;
+    toast("Rival activity",name(p)+" just logged "+e.completed+" questions for "+pretty(d)+". Are you going to take that sitting down? With your feet up like that?");
+    return true;
+  });
+}
+
+function announceSave(pid,date,e,before,after){
+  var n=name(pid);
+  if(after.level>before.level) return toast("New floor!",n+" descends to Floor "+after.level+". The stairs creak. I watch your feet the entire way down.","the same questions, but deeper");
+  if(after.reward&&!before.reward) return toast("Loot box!",n+" cleared five full days this week. The box trembles. So do I, but for unrelated reasons.",pid==="p1"?"one merch pick under $75, chosen by you":"your weekly loot box");
+  if(before.logged===0) return toast("New achievement!","You Have Feet. "+n+" logged a first entry. I have been waiting for this. Both of you have feet, but yours are now on file.","a sense of being watched");
+  if(e.completed>=10&&e.correct===e.completed) return toast("Flawless!",n+" got all "+e.completed+" correct. Show me your toes. I mean your notes.","unbearable smugness");
+  if(e.completed>=40&&(!after.prevDay||after.prevDay<40)) return toast("Overachiever!",n+" did "+e.completed+". Hydrate. Stretch. Wiggle those toes before they fuse to the chair.","a concerned look");
+  if(e.completed>=DAILY_GOAL) return toast("Full clear!",pick([n+" finished twenty. I am not impressed. I am merely clapping with every appendage I do not have.",n+" cleared the day. The crowd goes mild. Excellent posture from the ankles down.",n+" did the whole twenty. Marvelous. Go put your feet up. Slowly. For the viewers."]),"bragging rights until midnight");
+  if(e.completed>=FLOOR_GOAL) return toast("Streak saved",n+" did the bare minimum, beautifully. Like a foot that only shows up for the pedicure.","your streak lives");
+  toast("Below the floor",n+" logged "+e.completed+". Five keeps the streak. You were "+(FLOOR_GOAL-e.completed)+" short. That is fewer than the toes on one foot.","absolutely nothing");
+}
+function removeEntry(pid,date){
+  if(!data.entries[pid][date]||!window.confirm("Delete "+name(pid)+"'s entry for "+pretty(date)+"?")) return;
+  delete data.entries[pid][date];
+  queue(pid,date,"del");persist();render();fillForm();
+  msg("formMsg","Deleted. I remember everything anyway, especially the feet.");
+  sync();
+}
+
+/* ---------- events ---------- */
+$("switchP1").onclick=function(){setSelected("p1");};
+$("switchP2").onclick=function(){setSelected("p2");};
+$("announceBtn").onclick=function(){var l=systemLines();announceIdx=(announceIdx+1)%l.length;$("systemLine").textContent=l[announceIdx];};
+$("refreshBtn").onclick=function(){
+  if(cfg.room){sync();return;}
+  $("setupPanel").open=true;msg("syncMsg","Enter your room code to start syncing.");$("setupPanel").scrollIntoView({behavior:"smooth"});
+};
+$("calPrev").onclick=function(){calCursor.m--;if(calCursor.m<0){calCursor.m=11;calCursor.y--;}renderCalendar();};
+$("calNext").onclick=function(){calCursor.m++;if(calCursor.m>11){calCursor.m=0;calCursor.y++;}renderCalendar();};
+$("calGrid").onclick=function(ev){var b=ev.target.closest("[data-date]");if(b) editDay(b.getAttribute("data-date"));};
+$("missionLog").onclick=function(ev){
+  var b=ev.target.closest("button");if(!b) return;
+  var parts=(b.getAttribute("data-edit")||b.getAttribute("data-del")).split("|");
+  if(b.hasAttribute("data-edit")) editDay(parts[1],parts[0]);else removeEntry(parts[0],parts[1]);
+};
+$("logDate").onchange=function(){msg("formMsg","");fillForm();};
+Array.prototype.forEach.call(document.querySelectorAll("[data-quick]"),function(b){
+  b.onclick=function(){$("logCompleted").value=b.getAttribute("data-quick");$("logCorrect").focus();};
+});
+$("deleteEntryBtn").onclick=function(){removeEntry(selected,$("logDate").value);};
+$("logForm").onsubmit=function(ev){
+  ev.preventDefault();
+  var date=$("logDate").value,cv=$("logCompleted").value,rv=$("logCorrect").value,done=Number(cv),right=Number(rv);
+  if(!isDate(date)) return msg("formMsg","Pick a date first, Crawler.",true);
+  if(date>todayNY()) return msg("formMsg","That date is in the future in New York. No prophecies.",true);
+  if(cv===""||!Number.isInteger(done)||done<0||done>MAX_Q) return msg("formMsg","Completed must be a whole number from 0 to 500.",true);
+  if(rv===""||!Number.isInteger(right)||right<0) return msg("formMsg","Correct must be a whole number, 0 or more.",true);
+  if(right>done) return msg("formMsg","Correct cannot beat completed. I cannot grade questions that do not exist.",true);
+  var before=stats(selected),old=data.entries[selected][date],entry={completed:done,correct:right};
+  data.entries[selected][date]=entry;
+  queue(selected,date,"put");persist();
+  announceIdx=0;render();fillForm();
+  msg("formMsg","Saved "+right+" of "+done+" for "+pretty(date)+".");
+  var after=stats(selected);after.prevDay=old&&old.completed;
+  announceSave(selected,date,entry,before,after);
+  sync();
+};
+
+$("saveNamesBtn").onclick=function(){
+  var next=[$("nameP1").value.trim(),$("nameP2").value.trim()],old=[name("p1"),name("p2")];
+  if(!next[0]||!next[1]) return msg("syncMsg","Both Crawlers need a name.",true);
+  if(next[0]===next[1]) return msg("syncMsg","The two names must be different.",true);
+  data.players[0].name=next[0];data.players[1].name=next[1];persist();render();
+  msg("syncMsg","Names saved.");
+  if(!cfg.room) return;
+  var c={url:cfg.url,key:cfg.key,room:cfg.room};
+  chain=chain.then(function(){
+    return next.reduce(function(p,n,i){
+      if(n===old[i]) return p;
+      return p.then(function(){return api(c,"?room_code="+eq(c.room)+"&player_name="+eq(old[i]),{method:"PATCH",body:JSON.stringify({player_name:n})});});
+    },Promise.resolve()).catch(function(err){msg("syncMsg","Names saved here, but not in the room. "+err.message,true);});
+  });
+  sync();
+};
+
+$("saveCfgBtn").onclick=function(){
+  var room=$("cfgRoom").value.trim(),url=baseUrl($("cfgUrl").value)||DEFAULT_URL,key=$("cfgKey").value.trim()||DEFAULT_KEY;
+  if(room.length<12) return msg("syncMsg","Use at least 12 characters. It is the only lock on the room.",true);
+  if(!/^[\x20-\x7e]+$/.test(room)) return msg("syncMsg","Use plain letters, numbers and symbols. No emoji or curly quotes.",true);
+  if(!/^https:\/\//.test(url)) return msg("syncMsg","The project URL must start with https://",true);
+  cfg={url:url,key:key,room:room};saveJSON(LS_CFG,cfg);hasPulled=false;
+  msg("syncMsg","Connecting…");
+  sync().then(function(ok){var n=Object.keys(data.entries.p1).length+Object.keys(data.entries.p2).length;
+    if(ok) msg("syncMsg",n?"Connected. This room holds "+n+(n===1?" entry.":" entries."):"Connected to an empty room. If the other Crawler has already logged, check that your codes match.");});
+};
+$("clearCfgBtn").onclick=function(){
+  cfg={url:DEFAULT_URL,key:DEFAULT_KEY,room:""};
+  try{localStorage.removeItem(LS_CFG);}catch(e){}
+  $("cfgRoom").value="";$("cfgUrl").value=cfg.url;$("cfgKey").value=cfg.key;
+  setPill("","Local mode, this browser only");msg("syncMsg","Disconnected. This browser keeps its copy.");
+};
+$("newRoomBtn").onclick=function(){
+  var a=new Uint8Array(20),abc="abcdefghjkmnpqrstuvwxyz23456789";crypto.getRandomValues(a);
+  $("cfgRoom").value=Array.prototype.map.call(a,function(x){return abc[x%abc.length];}).join("");
+  $("cfgRoom").type="text";msg("syncMsg","Copy this and send it privately, then press Connect.");
+};
+$("showRoomBtn").onclick=function(){
+  var i=$("cfgRoom");i.type=i.type==="password"?"text":"password";
+  this.textContent=i.type==="password"?"Show code":"Hide code";
+};
+$("copySqlBtn").onclick=function(){
+  var done=function(t){$("copySqlMsg").textContent=t;};
+  navigator.clipboard.writeText($("sqlBlock").textContent).then(function(){done("Copied.");},function(){done("Copy blocked. Select the text instead.");});
+};
+$("exportBtn").onclick=function(){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"uworld-dungeon-duel",version:1,exportedAt:new Date().toISOString(),players:data.players,entries:data.entries},null,2)],{type:"application/json"}));
+  a.download="uworld-dungeon-duel-"+todayNY()+".json";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+  msg("backupMsg","Backup downloaded. Guard it like a loot box.");
+};
+$("importBtn").onclick=function(){$("importFile").click();};
+$("importFile").onchange=function(){
+  var f=$("importFile").files[0];if(!f) return;
+  f.text().then(function(t){
+    var parsed=JSON.parse(t);
+    if(!parsed||!parsed.entries) throw new Error("That is not a Dungeon Duel backup.");
+    var clean=sanitize(parsed),count=0;
+    PIDS.forEach(function(p){
+      Object.keys(clean.entries[p]).forEach(function(d){
+        if(d>todayNY()) return;
+        data.entries[p][d]=clean.entries[p][d];queue(p,d,"put");count++;
       });
-    }).catch(function(err){
-      setSync("err", "Saved on this device, but sync failed. " + err.message);
-      setSyncMsg(err.message, true);
-      return false;
     });
+    persist();render();fillForm();msg("backupMsg","Imported "+count+" entries.");sync();
+  }).catch(function(e){msg("backupMsg","Import failed. "+e.message,true);}).then(function(){$("importFile").value="";});
+};
+
+/* Keep the page current: new day in New York, the other crawler's scores, coming back online. */
+function tick(){
+  var t=todayNY();
+  if(t!==lastToday){
+    var follow=$("logDate").value===lastToday||!$("logDate").value;
+    lastToday=t;$("logDate").max=t;
+    if(follow) $("logDate").value=t;
+    render();fillForm();
   }
-  function deleteRemote(pid, date){
-    if(!isConfigured()) return Promise.resolve(true);
-    var url = apiBase() + "?room_code=eq." + encodeURIComponent(cfg.room.trim()) +
-      "&player_name=eq." + encodeURIComponent(playerName(pid)) +
-      "&log_date=eq." + encodeURIComponent(date);
-    return fetch(url, {method:"DELETE", headers: apiHeaders({"Prefer":"return=minimal"})})
-      .then(function(res){
-        return res.text().then(function(text){
-          if(!res.ok) throw new Error(fetchErrText(res, text));
-          setSync("ok", "Synced · deletion saved to the shared room.");
-          return true;
-        });
-      }).catch(function(err){
-        setSync("err", "Deleted on this device, but sync failed. " + err.message);
-        setSyncMsg(err.message, true);
-        return false;
-      });
-  }
-  function pushAllRemote(){
-    if(!isConfigured()) return Promise.resolve(true);
-    var rows = [];
-    ["p1","p2"].forEach(function(pid){
-      Object.keys(data.entries[pid]).forEach(function(date){ rows.push(rowFor(pid, date)); });
-    });
-    if(!rows.length) return refreshFromServer();
-    return fetch(apiBase(), {
-      method:"POST",
-      headers: apiHeaders({"Prefer":"resolution=merge-duplicates,return=minimal"}),
-      body: JSON.stringify(rows)
-    }).then(function(res){
-      return res.text().then(function(text){
-        if(!res.ok) throw new Error(fetchErrText(res, text));
-        return refreshFromServer();
-      });
-    }).catch(function(err){
-      setSync("err", "Sync error. " + err.message);
-      setSyncMsg(err.message, true);
-      return false;
-    });
-  }
+}
+function wake(){if(document.visibilityState==="visible"){tick();if(cfg.room) sync();}}
+document.addEventListener("visibilitychange",wake);
+window.addEventListener("online",wake);
+window.addEventListener("storage",function(e){if(e.key===LS_DATA){data=sanitize(loadJSON(LS_DATA));render();}});
+setInterval(wake,60000);
 
-  function deleteEntry(pid, date){
-    if(!data.entries[pid][date]) return;
-    delete data.entries[pid][date];
-    persistLocal();
-    render(); prefillForm();
-    setFormMsg("Deleted " + playerName(pid) + "'s entry for " + prettyDate(date) + ". The System deletes nothing from its memory. Especially the feet.", false);
-    deleteRemote(pid, date);
-  }
-
-  /* ---------- events ---------- */
-  $("switchP1").addEventListener("click", function(){ setSelected("p1"); });
-  $("switchP2").addEventListener("click", function(){ setSelected("p2"); });
-  $("announceBtn").addEventListener("click", function(){
-    announceIdx++;
-    var lines = systemLines();
-    $("systemLine").textContent = lines[announceIdx % lines.length];
-  });
-  $("openSetupBtn").addEventListener("click", function(){
-    $("setupPanel").open = true;
-    $("setupPanel").scrollIntoView({behavior:"smooth"});
-  });
-  $("refreshBtn").addEventListener("click", function(){
-    if(isConfigured()){ refreshFromServer(); }
-    else {
-      setSync("local", "Local mode · not synced. Scores live in this browser only.");
-      $("setupPanel").open = true;
-      setSyncMsg("Nothing to refresh yet. Add the Supabase settings below to sync between the two of you.", false);
-      $("setupPanel").scrollIntoView({behavior:"smooth"});
-    }
-  });
-  $("calPrev").addEventListener("click", function(){
-    calCursor.m--; if(calCursor.m < 0){ calCursor.m = 11; calCursor.y--; }
-    renderCalendar();
-  });
-  $("calNext").addEventListener("click", function(){
-    calCursor.m++; if(calCursor.m > 11){ calCursor.m = 0; calCursor.y++; }
-    renderCalendar();
-  });
-  $("logDate").addEventListener("change", function(){ prefillForm(); });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-quick]"), function(btn){
-    btn.addEventListener("click", function(){
-      $("logCompleted").value = btn.getAttribute("data-quick");
-      if($("logCorrect").value === "") $("logCorrect").focus();
-    });
-  });
-  $("deleteEntryBtn").addEventListener("click", function(){
-    var date = $("logDate").value;
-    if(date) deleteEntry(selected, date);
-  });
-  $("logForm").addEventListener("submit", function(ev){
-    ev.preventDefault();
-    var date = $("logDate").value;
-    var completed = Number($("logCompleted").value);
-    var correct = Number($("logCorrect").value);
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){
-      setFormMsg("Pick a date first, crawler.", true); return;
-    }
-    if(date > todayNY()){
-      setFormMsg("That date is in the future in New York. The dungeon does not accept prophecies.", true); return;
-    }
-    if($("logCompleted").value === "" || !Number.isInteger(completed) || completed < 0 || completed > 500){
-      setFormMsg("Questions completed must be a whole number from 0 to 500.", true); return;
-    }
-    if($("logCorrect").value === "" || !Number.isInteger(correct) || correct < 0 || correct > 500){
-      setFormMsg("Questions correct must be a whole number from 0 to 500.", true); return;
-    }
-    if(correct > completed){
-      setFormMsg("Correct cannot beat completed. Even the System cannot grade questions that do not exist.", true); return;
-    }
-    var prevTotal = stats(selected).total;
-    var old = data.entries[selected][date];
-    if(old) prevTotal -= old.completed;
-    data.entries[selected][date] = {completed:completed, correct:correct};
-    persistLocal();
-    announceIdx = 0;
-    render(); prefillForm();
-    setFormMsg(celebrate(selected, date, data.entries[selected][date], prevTotal), false);
-    upsertRemote(selected, date);
-  });
-
-  $("saveNamesBtn").addEventListener("click", function(){
-    var n1 = $("nameP1").value.trim().slice(0,40);
-    var n2 = $("nameP2").value.trim().slice(0,40);
-    if(!n1 || !n2){ setSyncMsg("Both crawlers need a name.", true); return; }
-    if(n1 === n2){ setSyncMsg("The two names must be different, or the dungeon cannot tell you apart.", true); return; }
-    var old1 = playerName("p1"), old2 = playerName("p2");
-    data.players[0].name = n1;
-    data.players[1].name = n2;
-    persistLocal();
-    render(); prefillForm();
-    setSyncMsg("Names saved: " + n1 + " versus " + n2 + ".", false);
-    if(isConfigured() && (old1 !== n1 || old2 !== n2)){
-      var jobs = [];
-      [[old1,n1],[old2,n2]].forEach(function(pair){
-        if(pair[0] === pair[1]) return;
-        var url = apiBase() + "?room_code=eq." + encodeURIComponent(cfg.room.trim()) +
-          "&player_name=eq." + encodeURIComponent(pair[0]);
-        jobs.push(fetch(url, {
-          method:"PATCH",
-          headers: apiHeaders({"Prefer":"return=minimal"}),
-          body: JSON.stringify({player_name: pair[1]})
-        }).then(function(res){
-          return res.text().then(function(text){
-            if(!res.ok) throw new Error(fetchErrText(res, text));
-          });
-        }));
-      });
-      Promise.all(jobs).then(function(){
-        setSync("ok", "Synced · names updated in the shared room.");
-        refreshFromServer();
-      }).catch(function(err){
-        setSync("err", "Names saved here, but renaming in the room failed. " + err.message);
-        setSyncMsg(err.message, true);
-      });
-    }
-  });
-
-  $("copySqlBtn").addEventListener("click", function(){
-    var sql = $("sqlBlock").textContent;
-    function done(){ $("copySqlMsg").textContent = "Copied. Paste it into the Supabase SQL Editor and run it once."; }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(sql).then(done).catch(function(){
-        $("copySqlMsg").textContent = "Copy blocked by the browser. Select the SQL text and copy it manually.";
-      });
-    } else {
-      $("copySqlMsg").textContent = "Select the SQL text and copy it manually.";
-    }
-  });
-
-  $("saveCfgBtn").addEventListener("click", function(){
-    cfg = {
-      url: normalizeUrl($("cfgUrl").value),
-      key: $("cfgKey").value.trim(),
-      room: $("cfgRoom").value.trim()
-    };
-    if(!cfg.url || !cfg.key || !cfg.room){
-      setSyncMsg("Fill in the project URL, anon key, and room code, or disconnect to stay in local mode.", true);
-      return;
-    }
-    if(!/^https:\/\//.test(cfg.url)){
-      setSyncMsg("The project URL should start with https:// and look like https://your-project.supabase.co", true);
-      return;
-    }
-    if(cfg.room.length < 12){
-      setSyncMsg("That room code is too short. Use a long random passphrase of at least 12 characters. It is the only lock on the room.", true);
-      return;
-    }
-    saveJSON(LS_CFG, cfg);
-    $("cfgUrl").value = cfg.url;
-    setSyncMsg("Settings saved in this browser. Connecting…", false);
-    refreshFromServer().then(function(ok){
-      if(ok) setSyncMsg("Connected. Both crawlers now share this room. Send the page link, and share the room code privately.", false);
-    });
-  });
-  $("clearCfgBtn").addEventListener("click", function(){
-    cfg = {url:"", key:"", room:""};
-    try{ localStorage.removeItem(LS_CFG); }catch(e){}
-    $("cfgUrl").value = ""; $("cfgKey").value = ""; $("cfgRoom").value = "";
-    setSync("local", "Local mode · not synced. Scores live in this browser only.");
-    setSyncMsg("Disconnected. This browser keeps its copy of the scores in local mode.", false);
-  });
-
-  $("exportBtn").addEventListener("click", function(){
-    var payload = {
-      app:"uworld-dungeon-duel", version:1,
-      exportedAt:new Date().toISOString(),
-      players:data.players, entries:data.entries
-    };
-    var blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "uworld-dungeon-duel-backup.json";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
-    $("backupMsg").textContent = "Backup downloaded. Guard it like a loot box.";
-    $("backupMsg").className = "form-msg ok";
-  });
-  $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
-  $("importFile").addEventListener("change", function(){
-    var file = $("importFile").files[0];
-    if(!file) return;
-    var reader = new FileReader();
-    reader.onload = function(){
-      try{
-        var parsed = JSON.parse(String(reader.result));
-        var clean = sanitizeData(parsed);
-        var count = Object.keys(clean.entries.p1).length + Object.keys(clean.entries.p2).length;
-        if(!parsed || typeof parsed !== "object" || !parsed.entries){
-          throw new Error("That file does not look like a Dungeon Duel backup.");
-        }
-        data = clean;
-        persistLocal();
-        $("nameP1").value = playerName("p1");
-        $("nameP2").value = playerName("p2");
-        render(); prefillForm();
-        $("backupMsg").textContent = "Imported " + count + " entries." + (isConfigured() ? " Pushing them to the shared room…" : "");
-        $("backupMsg").className = "form-msg ok";
-        if(isConfigured()) pushAllRemote();
-      }catch(err){
-        $("backupMsg").textContent = "Import failed. " + err.message;
-        $("backupMsg").className = "form-msg err";
-      }
-      $("importFile").value = "";
-    };
-    reader.readAsText(file);
-  });
-
-  /* ---------- init ---------- */
-  $("logDate").value = todayNY();
-  $("logDate").max = todayNY();
-  $("nameP1").value = playerName("p1");
-  $("nameP2").value = playerName("p2");
-  $("cfgUrl").value = cfg.url;
-  $("cfgKey").value = cfg.key;
-  $("cfgRoom").value = cfg.room;
-  if(isConfigured()){
-    setSync("local", "Syncing with the shared room…");
-  } else {
-    setSync("local", "Local mode · not synced. Scores live in this browser only.");
-  }
-  render();
-  prefillForm();
-  if(isConfigured()) refreshFromServer();
+/* ---------- init ---------- */
+/* Upgrade from the previous version: it could hold a room code and unsent entries (its sync never succeeded).
+   Queue every local entry as "not yet joined", so it uploads where the room lacks it and never overwrites. */
+if(loadJSON(LS_OUT)===null){
+  var seed={};
+  PIDS.forEach(function(p){Object.keys(data.entries[p]).forEach(function(d){
+    seed[p+"|"+d]={pid:p,date:d,op:"put",room:"",entry:data.entries[p][d],id:"seed-"+p+d};
+  });});
+  saveJSON(LS_OUT,seed);
+}
+$("nameP1").value=name("p1");$("nameP2").value=name("p2");
+$("cfgUrl").value=cfg.url;$("cfgKey").value=cfg.key;$("cfgRoom").value=cfg.room;
+setPill("",cfg.room?"Syncing…":"Local mode, this browser only");
+tick();
+if(cfg.room) sync();else $("setupPanel").open=true;
 })();
 </script>
 </body>

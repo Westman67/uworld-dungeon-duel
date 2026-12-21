@@ -1,9 +1,19 @@
 # UWorld Dungeon Duel
 
-Two player Dungeon Crawler Carl themed tracker for Chris and Tasha. Twenty UWorld questions a day, a 5 question streak floor, 5 full days in a week for the loot box, and a new level and dungeon floor every 100 questions.
+Two player Dungeon Crawler Carl themed tracker for Chris and Tasha. https://westman67.github.io/uworld-dungeon-duel/
 
-Open `index.html` in a browser, or use the GitHub Pages site once Pages is enabled for this repository.
+## Rules
+- 20 UWorld questions a day. 5 keeps the streak but is not a full day.
+- Five full days in a Sunday to Saturday week earns the loot box (Christopher: one merch pick under $75).
+- Every 100 total questions is a new level and one dungeon floor down.
+- Never miss twice. A missed day is never doubled.
+- Dates use America/New_York. Future dates are blocked.
 
-The page runs in local mode by default, saving entries in that browser only. For shared competition sync, open the setup panel on the page and follow the Supabase instructions there. Both players enter the same Supabase project URL, anon public key, and shared room code. Use a long random room code. The anon key is public by design and the room code is the shared secret, so this is friendly competition security, not account security.
+## Join
+1. Open the page, then Settings and sync.
+2. Enter the shared room code and press Connect. Pick your name in the log form.
 
-Princess Donut and the System AI provide encouragement and trash talk. Feet jokes are included at no extra charge.
+## Sync and security
+Scores live in the `daily_logs` table in Supabase. The publishable key in the page is public by design. Row level security returns only the rows whose room code is sent with the request, so the room code is the shared secret. Never commit it. Database setup is in `supabase.sql`.
+
+Saves made offline are queued in the browser and sent on the next successful sync.
