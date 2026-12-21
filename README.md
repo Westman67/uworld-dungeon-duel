@@ -1,19 +1,36 @@
 # UWorld Dungeon Duel
 
-Two player Dungeon Crawler Carl themed tracker for Chris and Tasha. https://westman67.github.io/uworld-dungeon-duel/
+Two-player *Dungeon Crawler Carl* themed UWorld tracker for Christopher and Natasha Milora.
+
+Live page: https://westman67.github.io/uworld-dungeon-duel/
 
 ## Rules
-- 20 UWorld questions a day. 5 keeps the streak but is not a full day.
-- Five full days in a Sunday to Saturday week earns the loot box (Christopher: one merch pick under $75).
-- Every 100 total questions is a new level and one dungeon floor down.
-- Never miss twice. A missed day is never doubled.
-- Dates use America/New_York. Future dates are blocked.
+- **20 UWorld questions a day** (`FULL`). **5** keeps the streak alive (`FLOOR`) but does not count as a full day.
+- **5 full days** in a Sunday–Saturday week earns the weekly loot box (Christopher: one merch pick under $75).
+- **Every 100 total questions** earns a new level and descends one dungeon floor.
+- **Never miss twice.** A missed day is never doubled the next day.
+- **Holiday rest days:** Christmas Eve (`12-24`), Christmas Day (`12-25`), New Year's Eve (`12-31`), and New Year's Day (`01-01`). Skipping a rest day never breaks a streak and lowers that week's full-day loot box goal by one.
+- Dates use `America/New_York`. Future dates are blocked, and correct cannot exceed completed.
 
-## Join
-1. Open the page, then Settings and sync.
-2. Enter the shared room code and press Connect. Pick your name in the log form.
+## Features
+- **Head-to-head Arena:** Live scoreboard with crown, leader gap, daily/weekly/floor progress bars, streak stats, and a Sun–Sat chart.
+- **System AI & Foot Tax:** Dynamic banner tags (`NEW ACHIEVEMENT!`, `SYSTEM ALERT`, `SPONSOR BREAK`, `VIEWER UPDATE`), reward/penalty punchlines, and an escalating **🦶 Foot Tax** audit counter.
+- **Princess Donut:** Cat photo + rotating royal rulings tailored to whoever is logging.
+- **Sub-floor random loot boxes:** Drops every 25 total questions into **Achievements → Loot Vault** with a pulsing Arena reminder:
+  - **25 Qs — Bronze Box** (~$10–$15 online pick or partner perk)
+  - **50 Qs — Silver Box** (~$15–$25 online pick or partner perk)
+  - **75 Qs — Gold Box** (~$25–$40 online pick or partner perk)
+  - **100 Qs — Platinum Floor-Clear Box** (~$40–$75 online splurge or VIP perk)
+- **31 Achievements:** Full sarcastic System AI monologues with `Reward:` lines. Tap any card to replay its announcement toast and chime.
+- **Spoiler-safe Books 1–3 pack:** Tappable rotating quote bar, floor names, loot comments, and book-specific achievements controlled by **How far have you read?** in Settings (structured to expand to Book 4+).
+- **Calendar, Mission Log & Backups:** Monthly grid (tap any day to load/edit), edit/delete history, and JSON export/import.
 
-## Sync and security
-Scores live in the `daily_logs` table in Supabase. The publishable key in the page is public by design. Row level security returns only the rows whose room code is sent with the request, so the room code is the shared secret. Never commit it. Database setup is in `supabase.sql`.
+## Join & Sync
+1. Open the page, then go to **Settings & Sync**.
+2. Enter the shared room code (12+ characters) and press **Connect**.
+3. Confirm both devices use the exact same two crawler names.
 
-Saves made offline are queued in the browser and sent on the next successful sync.
+## Sync & Security
+Scores sync through the `daily_logs` table in Supabase. The publishable key in `index.html` is public by design. Row level security policies in `supabase.sql` only return or modify rows whose `room_code` matches the `x-room-code` header sent with each request—so the room code is the shared secret. Never post it in the repo.
+
+Saves made offline are queued locally in an outbox and sent on the next successful sync. Opened sub-floor loot boxes, SFX/CRT preferences, reading level, and the Foot Tax click counter are stored per browser in `localStorage`.
