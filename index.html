@@ -186,6 +186,9 @@ h2{margin-bottom:18px}
   .cat figure,.cat img,#donutAlt{width:96px}.cat img,#donutAlt{height:122px}}
 .books button[aria-pressed=true]{background:var(--cyan-soft);border-color:#22d3ee;color:var(--cyan)}
 .hol{display:block;font-size:12px;line-height:1.2}
+.quote{display:block;width:100%;margin:0 0 12px;padding:4px 8px;background:none;border:0;box-shadow:none;text-align:center;color:inherit;cursor:pointer}
+.quote q{quotes:none;font-size:18px;font-weight:700;font-style:italic}
+.quote cite{display:block;margin-top:2px;font-size:12px;font-style:normal;opacity:.65}
 </style>
 </head>
 <body>
@@ -239,6 +242,7 @@ h2{margin-bottom:18px}
   </section>
 
   <div data-panel="arena">
+    <button type="button" id="quoteLine" class="quote" title="Show the next quote"><q id="quoteText"></q> <cite id="quoteFrom"></cite></button>
     <section class="panel strip">
       <p id="leaderLine"></p>
       <div class="row"><span class="badge" id="weekLeft"></span><button type="button" class="primary" id="connectBtn" hidden>Connect the room</button></div>
@@ -421,6 +425,7 @@ var PIDS=["p1","p2"];
    To add book 4: add a 4 block here and a button in Settings. {n} = whoever is logging. */
 var DCC={
 1:{title:"Dungeon Crawler Carl",
+  quote:"You will not break me.",
   floors:["The Tutorial Floor","The Second Floor"],
   system:[
     "New achievement! You opened a question bank in your pajamas. Carl entered the dungeon in boxers, a leather jacket and pink Crocs, so I cannot criticize the outfit. I can criticize the score.",
@@ -444,6 +449,7 @@ var DCC={
     "Stomping is a valid combat technique. Stomp five questions. I will be watching the follow through."],
   rewards:["a Bronze Study Box","a Silver Smugness Box","one slightly used pet biscuit","an Odette interview nobody asked for"]},
 2:{title:"Carl's Doomsday Scenario",
+  quote:"Welcome, Crawler, to the third floor.",
   floors:["The Over City"],
   system:[
     "Welcome to the Over City, where every side quest looks important. Your side quest is reorganizing Anki tags. Return to the main quest.",
@@ -465,6 +471,7 @@ var DCC={
     "Clown shoes are large because clowns have nothing to prove. You do. Twenty questions."],
   rewards:["a Gold Anarchist Box","one VIP wristband to a club that fears you","a manager's approving nod","a single undead circus ticket"]},
 3:{title:"The Dungeon Anarchist's Cookbook",
+  quote:"New achievement! I'm on a train!",
   floors:["The Iron Tangle"],
   system:[
     "New achievement! You are on a train of thought. It has no map, four transfers and it terminates at the wrong diagnosis.",
@@ -490,6 +497,13 @@ var DCC={
 function bookList(){var a=[],i;for(i=1;i<=ui.book;i++) a.push(DCC[i]);return a;}
 function dcc(kind){
   return bookList().reduce(function(a,b){return a.concat(b[kind]);},[]).map(function(t){return t.split("{n}").join(name(selected));});
+}
+/* one short line per book, a new one each New York day, tap for the next */
+var quoteStep=0;
+function renderQuote(){
+  var l=bookList(),b=l[(Math.floor(Date.parse(todayNY())/864e5)+quoteStep)%l.length];
+  $("quoteText").textContent="\u201c"+b.quote+"\u201d";
+  $("quoteFrom").textContent=b.title+", Matt Dinniman";
 }
 function floorName(f){
   var all=bookList().reduce(function(a,b){return a.concat(b.floors);},[]);
@@ -806,6 +820,7 @@ function render(){
     :name(L.lead)+" leads by "+L.gap+". "+name(L.lose)+" needs "+(L.gap+1)+" to steal the crown.";
   $("duel").innerHTML=card("p1",L.a,L)+card("p2",L.b,L);
   $("nyDate").textContent=today;
+  renderQuote();
   $("connectBtn").hidden=!!cfg.room;
   renderChart(L);
   var left=7-parseDate(today).getUTCDay();
@@ -972,6 +987,7 @@ $("sfxBtn").onclick=function(){ui.sfx=!ui.sfx;saveJSON(LS_UI,ui);applyUi();chime
 $("crtBtn").onclick=function(){ui.crt=!ui.crt;saveJSON(LS_UI,ui);applyUi();};
 var footIdx=0,rulingIdx=0;
 function deal(kind,base){var books=dcc(kind).reverse(),out=[];while(books.length||base.length){if(books.length) out.push(books.shift());if(base.length) out.push(base.shift());}return out;}
+$("quoteLine").onclick=function(){quoteStep++;renderQuote();};
 $("footBtn").onclick=function(){var l=deal("foot",FOOT.slice());$("systemLine").textContent=l[footIdx++%l.length];chime();};
 $("donutBtn").onclick=function(){var l=deal("donut",RULINGS.slice());$("donutSpeech").textContent=l[rulingIdx++%l.length];};
 Array.prototype.forEach.call(document.querySelectorAll("[data-book]"),function(b){b.onclick=function(){ui.book=+b.getAttribute("data-book");saveJSON(LS_UI,ui);announceIdx=footIdx=rulingIdx=0;applyUi();render();};});
