@@ -1,6 +1,6 @@
 # UWorld Dungeon Duel
 
-Two player Dungeon Crawler Carl themed tracker for Christopher and Natasha Milora. Twenty UWorld questions a day, a 5 question streak floor, 5 full days in a week for the loot box, and a new level and dungeon floor every 100 questions.
+Two player Dungeon Crawler Carl themed tracker for Chris and Tasha. Twenty UWorld questions a day, a 5 question streak floor, 5 full days in a week for the loot box, and a new level and dungeon floor every 100 questions.
 
 Open `index.html` in a browser, or use the GitHub Pages site once Pages is enabled for this repository.
 
