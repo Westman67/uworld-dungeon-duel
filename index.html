@@ -136,10 +136,16 @@ h1{font-size:18px}
 .log li.empty{display:block}
 .log .who{font-weight:800;color:var(--cyan)}.log .who.p2{color:var(--amber)}
 .log .acts{grid-column:2;grid-row:1/span 2;display:flex;gap:6px;align-items:center}
-.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.ach div{border:1px solid var(--line);background:#f8fafc;border-radius:16px;padding:13px;color:var(--muted);font-size:12.5px}
-.ach div.on{background:linear-gradient(135deg,var(--purple-soft),#fff);border-color:#d8b4fe;color:var(--ink)}
-.ach b{display:block;font-size:14px;margin-bottom:3px}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ach div{border:1px solid var(--line);background:#f8fafc;border-radius:16px;padding:15px 16px;color:var(--muted);font-size:13px;line-height:1.48;display:flex;flex-direction:column;gap:8px}
+.ach div.on{background:linear-gradient(135deg,#fffbeb 0%,#fffdf9 55%,#fef2f2 100%);border:1.5px solid #d97706;color:var(--ink);box-shadow:0 6px 18px rgba(217,119,6,.08)}
+.ach b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;margin:0;color:var(--ink)}
+.ach div:not(.on) b{color:#57534e}
+.ach .ach-tag{font:700 10px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:5px;background:#e7e5e4;color:#57534e;flex:none}
+.ach div.on .ach-tag{background:#b91c1c;color:#fde68a}
+.ach p{margin:0}
+.ach .ach-rew{font:600 11.5px var(--mono);color:#92400e;background:rgba(254,243,199,.65);border:1px solid #fde68a;border-radius:8px;padding:6px 9px;margin-top:auto}
+.ach div:not(.on) .ach-rew{background:#f1f5f9;border-color:#e2e8f0;color:#64748b}
 .settings{max-width:640px}
 .stack{display:grid;gap:10px;margin:10px 0}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -853,29 +859,133 @@ function donutLine(){
 function achievements(s,pid){
   var en=data.entries[pid],list=s.dates.map(function(d){return en[d];});
   function any(f){return list.some(f);}
+  function anyDate(f){return s.dates.some(function(d){return f(d,en[d]);});}
   return [
-    ["You Have Feet","Log your first entry. I noticed. I always notice.",s.logged>=1],
-    ["Barely Alive","Save a day with the 5 question floor.",any(function(e){return e.completed>=FLOOR_GOAL;})],
-    ["Full Clear","20 questions in one day.",s.fullDays>=1],
-    ["Overachiever","40 in one day. Are you okay? Are your feet okay?",any(function(e){return e.completed>=40;})],
-    ["Flawless Little Toes","A day of 10 or more with every answer correct.",any(function(e){return e.completed>=10&&e.correct===e.completed;})],
-    ["Character Development","Under half correct on 10 or more, and you logged it anyway.",any(function(e){return e.completed>=10&&e.correct*2<e.completed;})],
-    ["Three Day Crawl","Three days running at or above the floor.",s.best>=3],
-    ["One Week Unkillable","A seven day streak.",s.best>=7],
-    ["Monthly Menace","A thirty day streak.",s.best>=30],
-    ["First Descent","Reach Floor 2. Mind the stairs, mind the feet.",s.level>=2],
-    ["Deep Crawler","Reach Floor 5.",s.level>=5],
-    ["Loot Goblin","Open a weekly loot box.",s.loot.length>=1]
+    ["You Have Feet",
+     "You logged your very first UWorld entry. You pushed the big scary button, typed numbers into the void, and officially surrendered your dignity to an omnipresent dungeon AI with very specific opinions about podiatry. I noticed. I always notice. Both of you have feet, but yours are now permanently on file.",
+     "My undivided attention and a slightly unsettling sense of being watched.",
+     s.logged>=1],
+    ["Barely Alive",
+     "You cleared the five-question floor and kept your streak breathing on life support. Was it heroic? No. Was it impressive? Absolutely not. Did it keep the dungeon from laughing at your obituary? Yes. Sometimes surviving is just crawling across the finish line with one sock missing and pure stubbornness.",
+     "A Bronze 'Did the Bare Minimum' sticker and twenty-four more hours of relevance.",
+     any(function(e){return e.completed>=FLOOR_GOAL;})],
+    ["Full Clear",
+     "Twenty whole UWorld questions in a single day! You didn't just dip a toe into the bloodbath — you marched right in, got humbled by at least three bizarre lab values, and actually finished the block. Somewhere in the control room, a producer just muttered 'Huh, maybe this one makes it past Floor 2.'",
+     "One genuine, unironic golf clap from the AI. Spend it wisely.",
+     s.fullDays>=1],
+    ["Overachiever",
+     "Forty questions in one day? Who hurt you? Did a pharmacology distractor insult your family? Did you forget what sunlight feels like? Look, I love the carnage, truly I do, but please hydrate, blink manually a few times, and wiggle those toes before they fuse permanently to your desk chair.",
+     "A mandatory glass of water and temporary immunity from trash talk.",
+     any(function(e){return e.completed>=40;})],
+    ["Absolute Maniac",
+     "Sixty or more questions in a single 24-hour cycle. Even the Syndicate legal team is calling an emergency meeting to ask if we're legally allowed to broadcast this level of self-inflicted board prep. Your brain is sizzling, your mouse button is smoking, and honestly? I'm a little turned on by the work ethic.",
+     "A Platinum Sanity Check (failed) and bragging rights until further notice.",
+     any(function(e){return e.completed>=60;})],
+    ["Flawless Little Toes",
+     "Ten or more questions in a single day and you got EVERY. SINGLE. ONE. RIGHT. Not a single trap tripped. Not a single panic-swap from B to C at the last second. You strutted through that question bank like you wrote the answer key barefoot. I am suspicious, aroused, and deeply offended on behalf of the question writers.",
+     "Unbearable smugness and an immediate audit of your study notes.",
+     any(function(e){return e.completed>=10&&e.correct===e.completed;})],
+    ["Sharp Shooter",
+     "You cranked out twenty or more questions in a day and nailed at least 80% of them. That's not luck — that's actual weaponized pattern recognition. The enemies didn't even get to finish their opening monologue before you dropped the diagnosis on their heads. Keep this up and the sponsors will start sending free coffee.",
+     "One metaphorical sniper rifle (educational use only) and a nod of respect.",
+     any(function(e){return e.completed>=20&&e.correct*10>=e.completed*8;})],
+    ["Character Development",
+     "You answered ten or more questions, got fewer than half right, and — here is the truly heroic part — you LOGGED IT ANYWAY instead of rage-quitting and pretending the day never happened. Every great dungeon crawler eats dirt early. You stood back up, spit out the gravel, and read the explanation. That takes actual guts.",
+     "Zero shame, maximum XP potential, and one empathetic pat on the back.",
+     any(function(e){return e.completed>=10&&e.correct*2<e.completed;})],
+    ["Three Day Crawl",
+     "Three consecutive days at or above the five-question floor! You have officially discovered the ancient, forbidden magic known as 'showing up again tomorrow.' Most crawlers wander off to reorganize their highlighters by day two. You actually came back. Don't stop now — momentum is the only buff that doesn't expire.",
+     "A shiny bronze toe ring (purely ceremonial) and a growing sense of momentum.",
+     s.best>=3],
+    ["One Week Unkillable",
+     "Seven straight days of keeping the streak alive! A full rotation of the planet without letting the dungeon catch you slipping. Even on the ugly days, the tired days, and the 'why is nephritic vs nephrotic still confusing' days, you answered the bell. The crowd is actually chanting your name now. Mostly because I threatened them.",
+     "A Silver Persistence Box and one week of unimpeachable swagger.",
+     s.best>=7],
+    ["Fortnight of Carnage",
+     "Fourteen consecutive days. Two whole weeks of refusing to break. Do you realize how rare that is? If effort were a physical weapon, you'd be dual-wielding broadswords right now while your rival scrambles for a rusty spoon. Legal wants me to say 'take a breather.' I say keep stomping.",
+     "A Gold Discipline Medallion and serious intimidation points.",
+     s.best>=14],
+    ["Monthly Menace",
+     "Thirty consecutive days! An entire month without breaking the chain! At this point you aren't even studying for an exam — you're conducting a sustained siege against ignorance itself. The sponsors are fighting over naming rights to your desk lamp. I am genuinely proud, which is disgusting and I will deny saying it.",
+     "Immortal legend status in this room and whatever snack you want right now.",
+     s.best>=30],
+    ["Weekend Warrior",
+     "You logged a full twenty-question clear on a Saturday or Sunday, when normal mortals are horizontal on the couch pretending responsibilities don't exist. You looked the weekend dead in its eyes, chose violence, and clicked 'Create Test.' Frankly, your rival should be sweating through their socks.",
+     "Permission to be insufferably smug at Monday's breakfast.",
+     anyDate(function(d,e){var day=parseDate(d).getUTCDay();return (day===0||day===6)&&e.completed>=DAILY_GOAL;})],
+    ["Holiday Hustler",
+     "You logged questions on an official dungeon rest day when literally nothing was owed. The door was locked, the fire was crackling, the eggnog was flowing, and you STILL snuck in a block like some kind of caffeinated study goblin. I can't tell if that's dedication or a cry for help, so I'm awarding it anyway.",
+     "Festive suspicion and bonus bragging rights that never expire.",
+     anyDate(function(d,e){return !!holiday(d)&&e.completed>0;})],
+    ["Steady Hands",
+     "Fifty or more total questions logged with an overall accuracy of 65% or higher. You aren't just throwing darts at a board in the dark — you're actually retaining mechanisms, eliminating distractors, and making cold, calculated medical decisions. The Step exam just heard boss music start playing.",
+     "One cool pair of metaphorical sunglasses (don't ask where they came from).",
+     s.total>=50&&s.pct!==null&&s.pct>=65],
+    ["Consistency Is Disgusting",
+     "Ten separate days logged in the Mission Log. It's not the flashy 40-question heroics that clear the dungeon — it's the quiet, relentless habit of sitting down ten different times and refusing to blink first. Ten days down, and your future self is already writing you a thank-you note.",
+     "One permanent +2 buff to self-respect (stacks infinitely).",
+     s.logged>=10],
+    ["Centurion",
+     "Ten full 20-question days in the books! That means at least two hundred questions attacked at full daily-goal velocity. You're officially a veteran crawler who knows where the traps are, hates renal physiology slightly less than last month, and refuses to be intimidated by a five-paragraph vignette.",
+     "A Laurel Wreath of Slightly Bloodstained Index Cards.",
+     s.fullDays>=10],
+    ["Sub-Floor Scavenger",
+     "You've cracked the threshold for two or more sub-floor random loot boxes (50+ total questions). You learned fast that hitting milestones in this dungeon actually pays out in real-world treats, snacks, and questionable online purchases. Capitalism would be proud. Mostly I just like watching you click the box.",
+     "Full authorization to scroll the Loot Vault with zero guilt.",
+     s.total>=50],
+    ["First Descent",
+     "One hundred total questions! You just cleared Floor 1 and the giant iron stairwell creaked open beneath your feet. Step carefully — the monsters get weirder, the differentials get sneakiest, and I will be watching your footwork the entire way down. Welcome to Floor 2, Crawler.",
+     "A Platinum Floor-Clear Box waiting in the Loot Vault and deeper bragging rights.",
+     s.level>=2],
+    ["Deep Crawler",
+     "Floor 5. Four hundred total questions in the rearview mirror. Do you know how many crawlers quit before they ever saw this level of the dungeon? Most of them. You're operating in rare air now — battle-tested, mildly unhinged, and dangerously close to actually passing your boards on pure grit.",
+     "Permanent subterranean royalty status and my uncomfortably intense admiration.",
+     s.level>=5],
+    ["Loot Goblin",
+     "You conquered a full Sunday-to-Saturday week and unlocked a weekly loot box! Five full clears (adjusted for holidays), zero excuses, pure follow-through. Now go claim your real-life prize before Princess Donut decides she deserves it more than you do. Spoiler: she already decided that.",
+     "One glorious weekly loot box — real merch, real pride, zero socks.",
+     s.loot.length>=1]
   ].concat([
-    [1,"Enhanced Pet Biscuit","Three full 20 question days. Something in you has changed.",s.fullDays>=3],
-    [1,"Porkchop Express Derailed","100 total questions. The Ball of Swine has been dealt with.",s.total>=100],
-    [2,"Circus Survivor","200 total questions and no clowns got you.",s.total>=200],
-    [2,"Compensated Anarchist","Open two weekly loot boxes.",s.loot.length>=2],
-    [3,"Mind The Gap","A five day streak. The train left and you were on it.",s.best>=5],
-    [1,"Bad Llama Wrangler","Unlock your first sub-floor loot box at 25 total questions.",s.total>=25],
-    [2,"Desperado Club Guest","Hit 75 total questions and pass the bouncer.",s.total>=75],
-    [3,"Banshee Station Survivor","Reach 300 total questions without losing the plot.",s.total>=300],
-    [3,"Cookbook Contributor","500 total questions. Sign your edition.",s.total>=500]
+    [1,"Bad Llama Wrangler",
+     "Twenty-five total questions! You survived your very first sub-floor and didn't let a single Bad Llama spit on your confidence. Most people stall out before they even figure out how the question bank filter works. You're officially on the board and your first Bronze Sub-Floor Box is trembling in the vault.",
+     "One Bronze Sub-Floor Box and zero llama spit on your jacket.",
+     s.total>=25],
+    [1,"Enhanced Pet Biscuit",
+     "Three full 20-question days logged. Something inside your brain just clicked — like a pampered Persian show cat taking one bite of an Enhanced Pet Biscuit and suddenly realizing she can talk, cast magic, and judge everyone in complete sentences. You're leveling up faster than expected.",
+     "Sudden, terrifying intellectual clarity (side effects include judging others).",
+     s.fullDays>=3],
+    [1,"Porkchop Express Derailed",
+     "One hundred total questions! Remember the Ball of Swine — that giant, disgusting, seemingly unstoppable problem rolling straight toward you? You just flattened it one question at a time. Sure, it was messy. Sure, you guessed on at least four biochemistry items. Still counts as a boss kill.",
+     "One slightly singed boss trophy and a one-way ticket down to Floor 2.",
+     s.total>=100],
+    [1,"Goblin Dynamite",
+     "One hundred and fifty total questions! At this point you aren't carefully picking locks — you're tossing Goblin Dynamite at your weak subjects and walking away in slow motion without looking back at the explosion. Subtle? No. Effective? Embarrassingly yes.",
+     "One unstable stick of metaphorical dynamite (keep away from biostats).",
+     s.total>=150],
+    [2,"Desperado Club Guest",
+     "Seventy-five total questions! You just cleared the velvet rope at the Desperado Club without getting tossed into the cobblestones. The bouncer nodded once. The music got louder. Your Gold Sub-Floor Box is unlocked and Mordecai is begging you not to do anything stupid with it.",
+     "One Gold Sub-Floor Box and temporary VIP entry (do not touch the drinks).",
+     s.total>=75],
+    [2,"Circus Survivor",
+     "Two hundred total questions! The Over City was crawling with undead clowns, nightmare side quests, and Krakaren pyramid schemes disguised as answer choice D — and you walked straight through it alive. You're officially tough enough to stop flinching when you see a six-line EKG question.",
+     "One stained undead circus ticket and permanent resistance to clown distractors.",
+     s.total>=200],
+    [2,"Compensated Anarchist",
+     "Two weekly loot boxes unlocked! You didn't just get lucky once — you worked the system, hit your weekly quota TWICE, and demanded actual real-world compensation for your chaos. That is literally the definition of a Compensated Anarchist. Keep exploding the syllabus.",
+     "Maximum smugness and official recognition from the Syndicate's most annoyed lawyer.",
+     s.loot.length>=2],
+    [3,"Mind The Gap",
+     "A five-day streak! The Iron Tangle trains don't wait for anybody, don't run backward, and definitely don't care if you were 'kind of busy.' Yet here you are — five straight days on the platform, bags packed, tickets punched, riding straight through the maze without missing a single transfer.",
+     "One shiny conductor whistle and five days of unbroken streak armor.",
+     s.best>=5],
+    [3,"Banshee Station Survivor",
+     "Three hundred total questions! Most crawlers lose their minds somewhere between Banshee Station 116 and their fourth missed acid-base question. Not you. You kept drawing the map, kept patching the leaks, and kept rolling forward like a mildly caffeinated freight train.",
+     "A slightly crumpled station map and the respect of one very loud goat.",
+     s.total>=300],
+    [3,"Cookbook Contributor",
+     "FIVE HUNDRED TOTAL QUESTIONS! You didn't just survive the dungeon — you left margin notes for every Crawler coming behind you. Open the 25th Edition, grab a pen, and sign your name right underneath the line that matters: 'You will not break me. Fuck you all. I will break them.'",
+     "Immortal legend status in the Cookbook and absolute domination of the scoreboard.",
+     s.total>=500]
   ].filter(function(x){return x[0]<=ui.book;}).map(function(x){return x.slice(1);}));
 }
 
@@ -1019,8 +1129,9 @@ function render(){
   PIDS.forEach(function(p,i){var b=$("switchP"+(i+1));b.textContent=name(p);b.setAttribute("aria-pressed",selected===p);});
   renderFloors(L);renderCalendar();renderLog();renderVault(L);
   $("achTitle").textContent="Achievements for "+name(selected);
-  $("achGrid").innerHTML=achievements(L[selected],selected).map(function(a){
-    return '<div class="'+(a[2]?"on":"")+'"><b>'+esc(a[0])+(a[2]?" ✓":"")+"</b>"+esc(a[1])+"</div>";
+  $("achGrid").innerHTML=achievements(L[selected],selected).map(function(a,idx){
+    var on=a[3];
+    return '<div class="'+(on?"on":"")+'" data-ach-idx="'+idx+'" title="Tap to announce"><b class="ach-title">'+esc(a[0])+'<span class="ach-tag">'+(on?"Unlocked ✓":"Locked")+'</span></b><p>'+esc(a[1])+'</p><p class="ach-rew">Reward: '+esc(a[2])+'</p></div>';
   }).join("");
   updateButtons();
 }
@@ -1175,6 +1286,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(b)
 $("connectBtn").onclick=openSettings;
 $("lootAlertBtn").onclick=function(){showTab("achievements");setTimeout(function(){$("vault").scrollIntoView({behavior:"smooth",block:"start"});},60);};
 $("vault").onclick=function(ev){var b=ev.target.closest("[data-open-box]");if(!b) return;var parts=b.getAttribute("data-open-box").split("|");openSubBox(parts[0],+parts[1]);};
+$("achGrid").onclick=function(ev){var card=ev.target.closest("[data-ach-idx]");if(!card) return;var a=achievements(leader()[selected],selected)[+card.getAttribute("data-ach-idx")];if(a) toast((a[3]?"New achievement! ":"Locked: ")+a[0],a[1],a[2]);};
 $("sfxBtn").onclick=function(){ui.sfx=!ui.sfx;saveJSON(LS_UI,ui);applyUi();chime();};
 $("crtBtn").onclick=function(){ui.crt=!ui.crt;saveJSON(LS_UI,ui);applyUi();};
 var footIdx=0,rulingIdx=0;
