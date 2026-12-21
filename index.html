@@ -144,7 +144,7 @@ h1{font-size:18px}
 .stack{display:grid;gap:10px;margin:10px 0}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;gap:8px;margin-top:12px}
-.warn{border:1px solid #fca5a5;background:var(--red-soft);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:12.5px}
+div.warn{border:1px solid #fca5a5;background:var(--red-soft);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:12.5px}
 pre{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font:11px var(--mono);max-height:240px;overflow:auto;white-space:pre-wrap}
 .toasts{position:fixed;right:12px;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none;z-index:50}
 .toast{pointer-events:auto;width:min(380px,100%);background:#fff;border:1px solid #67e8f9;border-radius:14px;box-shadow:0 18px 40px rgba(15,23,42,.18);padding:12px 14px;animation:up .28s ease-out}
@@ -184,6 +184,8 @@ h2{margin-bottom:18px}
 .loot{margin-top:22px;gap:14px}
 @media (max-width:640px){.wrap{padding:18px 12px 48px}.panel,.card,.ai,.donut{padding:18px;margin-bottom:18px}.ai,.donut{margin-bottom:0}.narr{gap:18px;margin-bottom:18px}.duel,.grid2{gap:0}.facts{gap:8px}
   .cat figure,.cat img,#donutAlt{width:96px}.cat img,#donutAlt{height:122px}}
+.books button[aria-pressed=true]{background:var(--cyan-soft);border-color:#22d3ee;color:var(--cyan)}
+.hol{display:block;font-size:12px;line-height:1.2}
 </style>
 </head>
 <body>
@@ -314,6 +316,13 @@ h2{margin-bottom:18px}
     </div>
     <p class="msg" id="syncMsg" aria-live="polite"></p>
 
+    <h3>How far have you read?</h3>
+    <p class="hint">Sets the Dungeon Crawler Carl references on this device, so nothing gets spoiled.</p>
+    <div class="row books" role="group" aria-label="Books read">
+      <button type="button" data-book="1" aria-pressed="false">Book 1</button>
+      <button type="button" data-book="2" aria-pressed="false">Book 2</button>
+      <button type="button" data-book="3" aria-pressed="false">Book 3</button>
+    </div>
     <h3>Crawler names</h3>
     <p class="hint">Both devices must use exactly the same two names.</p>
     <div class="pair">
@@ -394,7 +403,7 @@ create policy "room delete" on public.daily_logs for delete to anon
     </section>
   </div>
 
-  <p class="hint" style="text-align:center">Glurp, glurp, fellow crawlers. 20 a day, 5 to keep the streak, never miss twice.</p>
+  <p class="hint" style="text-align:center">Glurp, glurp, fellow crawlers. 20 a day, 5 to keep the streak, never miss twice. Christmas Eve, Christmas, New Year's Eve and New Year's Day are rest days.</p>
 </main>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script>
@@ -407,8 +416,85 @@ var DAILY_GOAL=20, FLOOR_GOAL=5, WEEK_GOAL=5, LEVEL_EVERY=100, MAX_Q=500;
 var DEFAULT_URL="https://jjrihwuffrjqmndtjaep.supabase.co";
 var DEFAULT_KEY="sb_publishable_ZxEswEPYAa71qyJh5Ifk0Q_Tn6rgtkG";
 var PIDS=["p1","p2"];
-var FLOORS=["The Entrance Hall","The Goblin Market","The Iron Tangle","The Bubble Labyrinth","The Butcher's Masquerade","The Hunting Grounds","The Desperado Club Annex","The Card-Battling Spire","The Faction Wars Trench","The Ninth-Floor Afterparty"];
-function floorName(f){return FLOORS[Math.min(f,FLOORS.length)-1];}
+/* ---------- DCC reference pack ----------
+   One block per book. A device only sees blocks up to its "books read" setting.
+   To add book 4: add a 4 block here and a button in Settings. {n} = whoever is logging. */
+var DCC={
+1:{title:"Dungeon Crawler Carl",
+  floors:["The Tutorial Floor","The Second Floor"],
+  system:[
+    "New achievement! You opened a question bank in your pajamas. Carl entered the dungeon in boxers, a leather jacket and pink Crocs, so I cannot criticize the outfit. I can criticize the score.",
+    "The Ball of Swine was one enormous problem rolling at you all at once. So is your unreviewed block pile. Start at one side.",
+    "Mordecai says every boss has a weakness. Yours is closing the explanation before you finish reading it.",
+    "The Hoarder never threw anything away. Neither should you. Flag it, review it, keep it.",
+    "The Juicer skipped leg day. You skipped question day. One of these is forgivable.",
+    "Team Meadow Lark got through the first floor while looking after an entire care home. You can get through twenty questions.",
+    "Odette wants to interview you. She will ask why you changed your answer from the right one. Prepare a story.",
+    "A loot box is not a study strategy. It is, however, an excellent reason to have one."],
+  donut:[
+    "Do you know what I was before the pet biscuit? A champion show cat. Do you know what you are before twenty questions? Unplaced.",
+    "I have ribbons, {n}. Several. You may earn my respect in blocks of twenty.",
+    "Mongo is a baby and even Mongo knows to finish what is in front of him.",
+    "As head of the Royal Court of Princess Donut, I order you to read the explanations.",
+    "Carl wears pink Crocs into mortal danger. You can open one little question block.",
+    "Beatrice never made me do pharmacology. Be grateful one of us had standards for you."],
+  foot:[
+    "Crawler {n}, somewhere there is a man saving the world barefoot. The least you can do is save your streak.",
+    "Pink Crocs detected in spirit. Protective, breathable and tragically concealing. Remove them and log a block.",
+    "Stomping is a valid combat technique. Stomp five questions. I will be watching the follow through."],
+  rewards:["a Bronze Study Box","a Silver Smugness Box","one slightly used pet biscuit","an Odette interview nobody asked for"]},
+2:{title:"Carl's Doomsday Scenario",
+  floors:["The Over City"],
+  system:[
+    "Welcome to the Over City, where every side quest looks important. Your side quest is reorganizing Anki tags. Return to the main quest.",
+    "Mordecai came back as an incubus. You came back from a study break as the same person with fewer minutes.",
+    "The circus is undead, the clowns are on stilts and it is still less frightening than your untouched weak subjects.",
+    "You are a Compensated Anarchist now. Compensation is one loot box. Anarchy is guessing C without reading.",
+    "The Desperado Club has a bouncer. So does the weekend. Twenty questions or you are not on the list.",
+    "Heather the Bear was large, angry and hard to ignore. Rate your incorrects the same way.",
+    "Former Child Actor is a real class choice in this dungeon. Act like you knew that answer all along."],
+  donut:[
+    "I am a Former Child Actor, {n}. I know crocodile tears. Yours are about renal physiology and they are unconvincing.",
+    "Mordecai is our manager now. He would like to manage your question count and frankly so would I.",
+    "Signet summons things from her tattoos. You cannot even summon twenty questions.",
+    "Mongo has leveled up and doubled in size. Your question total could try either.",
+    "The Desperado Club does not admit people with zero questions. I checked. I invented the rule, then I checked."],
+  foot:[
+    "The Over City has cobblestones. Terrible for bare feet, wonderful for character. Do a block.",
+    "A skyfowl has talons. You have toes. Only one of you is expected to type with their hands, so type.",
+    "Clown shoes are large because clowns have nothing to prove. You do. Twenty questions."],
+  rewards:["a Gold Anarchist Box","one VIP wristband to a club that fears you","a manager's approving nod","a single undead circus ticket"]},
+3:{title:"The Dungeon Anarchist's Cookbook",
+  floors:["The Iron Tangle"],
+  system:[
+    "New achievement! You are on a train of thought. It has no map, four transfers and it terminates at the wrong diagnosis.",
+    "The Iron Tangle looks impossible until somebody draws the map. So does the coagulation cascade. Draw it.",
+    "Mind the gap. Specifically the gap between your percent correct and the one you tell people.",
+    "Write it in the Cookbook. Every miss is a note for the next Crawler, and the next Crawler is you on Tuesday.",
+    "Prepotente is a goat with a plan. Are you being out planned by a goat?",
+    "Katia can change shape to fit the job. You can change position, sit at the desk and become a person who studies.",
+    "Brynhild's Daughters travel as a group. You also have a party member. Go check whether they have logged.",
+    "Next stop, twenty questions. This train does not wait, does not reverse and does not double up missed days."],
+  donut:[
+    "I have been on that train, {n}, and nobody offered me first class. Twenty questions will improve my mood.",
+    "Katia is learning to use her mass. You may learn to use your afternoon.",
+    "I own excellent sunglasses. They let me see straight through your excuses.",
+    "Mongo rides the subway without complaint. Mostly without complaint. There was screeching. Log your block.",
+    "Carl got a cookbook and became insufferable about notes. Follow his example, but be charming."],
+  foot:[
+    "Subway floors and bare feet should never meet. I have filed this under tragedy. Log five and console me.",
+    "Stand clear of the closing doors and keep all ten toes inside the streak.",
+    "Station platforms were built for pacing. Pace while you recite the Krebs cycle. I will provide commentary."],
+  rewards:["a Platinum Conductor Box","a toddler sized souvenir train hat","one blank page in the Cookbook","an express pass to smugness"]}
+};
+function bookList(){var a=[],i;for(i=1;i<=ui.book;i++) a.push(DCC[i]);return a;}
+function dcc(kind){
+  return bookList().reduce(function(a,b){return a.concat(b[kind]);},[]).map(function(t){return t.split("{n}").join(name(selected));});
+}
+function floorName(f){
+  var all=bookList().reduce(function(a,b){return a.concat(b.floors);},[]);
+  return all[f-1]||"Uncharted. No spoilers";
+}
 var FOOT=[
   "Toe audit overdue. Barefoot in a dungeon full of pharmacology traps? Bold, arch-supported choice. Log twenty and I will stop staring at your heels.",
   "Stomp compliance notice. Every 20-question block legally counts as stomping one miniature boss. Socks cost you no XP but hurt my feelings completely.",
@@ -423,7 +509,7 @@ var RULINGS=[
   "Mama needs a win this week. Five full days gets the Loot Box, not excuses.",
   "You know what happens when crawlers let the leader run away with the crown? Terrible merch picks. Unacceptable."
 ];
-var ui=loadJSON(LS_UI)||{}; if(typeof ui.sfx!=="boolean") ui.sfx=true; ui.crt=!!ui.crt;
+var ui=loadJSON(LS_UI)||{}; if(typeof ui.sfx!=="boolean") ui.sfx=true; ui.crt=!!ui.crt; if(!DCC[ui.book]) ui.book=Object.keys(DCC).length;
 var audio=null;
 function chime(big){
   if(!ui.sfx) return;
@@ -446,6 +532,7 @@ function showTab(t){
 function applyUi(){
   $("sfxBtn").setAttribute("aria-pressed",ui.sfx);$("sfxBtn").textContent=ui.sfx?"🔊 SFX":"🔇 SFX";
   $("crtBtn").setAttribute("aria-pressed",ui.crt);document.body.classList.toggle("crt",ui.crt);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-book]"),function(b){b.setAttribute("aria-pressed",+b.getAttribute("data-book")===ui.book);});
 }
 
 function $(id){return document.getElementById(id);}
@@ -487,36 +574,44 @@ function fmt(d){return d.toISOString().slice(0,10);}
 function addDays(s,n){var d=parseDate(s);d.setUTCDate(d.getUTCDate()+n);return fmt(d);}
 function pretty(s,o){return parseDate(s).toLocaleDateString("en-US",Object.assign({timeZone:"UTC"},o||{weekday:"short",month:"short",day:"numeric"}));}
 function weekStart(s){return addDays(s,-parseDate(s).getUTCDay());}
+/* Rest days, every year. Skipping one never breaks a streak or counts as a miss,
+   and each one in a week lowers that week's loot box target by one. */
+var HOLIDAYS={"12-24":"Christmas Eve","12-25":"Christmas Day","12-31":"New Year's Eve","01-01":"New Year's Day"};
+function holiday(d){return HOLIDAYS[d.slice(5)]||"";}
+function weekNeed(ws){var n=WEEK_GOAL;for(var i=0;i<7;i++) if(holiday(addDays(ws,i))) n--;return n;}
 
 /* ---------- stats ---------- */
 function name(pid){return data.players[pid==="p1"?0:1].name;}
 function stats(pid){
   var en=data.entries[pid], dates=Object.keys(en).sort(), today=todayNY(), ws=weekStart(today);
   function done(d){return en[d]?en[d].completed:0;}
-  var total=0,correct=0,best=0,run=0,prev=null,fullDays=0,weeks={};
+  var total=0,correct=0,best=0,run=0,fullDays=0,weeks={};
   dates.forEach(function(d){
     total+=en[d].completed; correct+=en[d].correct;
-    if(done(d)>=FLOOR_GOAL){run=(prev&&addDays(prev,1)===d&&done(prev)>=FLOOR_GOAL)?run+1:1;best=Math.max(best,run);}
-    prev=d;
     if(done(d)>=DAILY_GOAL){fullDays++;var w=weekStart(d);weeks[w]=(weeks[w]||0)+1;}
   });
+  for(var c=dates[0];c&&c<=today;c=addDays(c,1)){
+    if(done(c)>=FLOOR_GOAL){run++;best=Math.max(best,run);}else if(!holiday(c)) run=0;
+  }
   var streak=0,cur=done(today)>=FLOOR_GOAL?today:addDays(today,-1);
-  while(done(cur)>=FLOOR_GOAL){streak++;cur=addDays(cur,-1);}
-  var week=[],weekFull=weeks[ws]||0,daysOpen=0;
+  while(done(cur)>=FLOOR_GOAL||holiday(cur)){if(done(cur)>=FLOOR_GOAL) streak++;cur=addDays(cur,-1);}
+  var week=[],weekFull=weeks[ws]||0,daysOpen=0,need=weekNeed(ws);
   for(var i=0;i<7;i++){
     var d=addDays(ws,i),n=done(d);
-    var state=n>=DAILY_GOAL?"full":n>=FLOOR_GOAL?"floor":d<today?"miss":"open";
+    var state=n>=DAILY_GOAL?"full":n>=FLOOR_GOAL?"floor":holiday(d)?"rest":d<today?"miss":"open";
     if(d>=today&&n<DAILY_GOAL) daysOpen++;
     week.push({date:d,n:n,logged:!!en[d],state:state,isToday:d===today});
   }
-  var y=addDays(today,-1), started=dates.length>0&&dates[0]<=y;
-  var missedYesterday=started&&done(y)<FLOOR_GOAL;
-  var missedTwice=missedYesterday&&dates[0]<=addDays(today,-2)&&done(addDays(today,-2))<FLOOR_GOAL;
+  /* the last day before d that counts: skips holidays nobody worked */
+  function counted(d){do{d=addDays(d,-1);}while(holiday(d)&&done(d)<FLOOR_GOAL);return d;}
+  var y=counted(today),y2=counted(y);
+  var missedYesterday=dates.length>0&&dates[0]<=y&&done(y)<FLOOR_GOAL;
+  var missedTwice=missedYesterday&&dates[0]<=y2&&done(y2)<FLOOR_GOAL;
   var level=Math.floor(total/LEVEL_EVERY)+1;
   return {total:total,correct:correct,pct:total?Math.round(correct/total*100):null,today:done(today),
     streak:streak,best:best,level:level,into:total%LEVEL_EVERY,toNext:LEVEL_EVERY-total%LEVEL_EVERY,
-    week:week,weekFull:weekFull,weekPossible:weekFull+daysOpen>=WEEK_GOAL,reward:weekFull>=WEEK_GOAL,
-    loot:Object.keys(weeks).filter(function(w){return weeks[w]>=WEEK_GOAL;}).sort().reverse(),
+    week:week,weekFull:weekFull,need:need,holidayToday:holiday(today),weekPossible:weekFull+daysOpen>=need,reward:weekFull>=need,
+    loot:Object.keys(weeks).filter(function(w){return weeks[w]>=weekNeed(w);}).sort().reverse(),
     fullDays:fullDays,logged:dates.length,dates:dates,missedYesterday:missedYesterday,missedTwice:missedTwice};
 }
 function leader(){
@@ -549,22 +644,28 @@ function systemLines(){
   }
   PIDS.forEach(function(pid){
     var s=L[pid],n=name(pid);
-    if(s.missedTwice&&s.today<FLOOR_GOAL) out.unshift("WARNING. "+n+" has missed twice. The one rule. Five questions, right now. Do not try to repay the lost days. Just crawl.");
-    else if(s.missedYesterday&&s.today<FLOOR_GOAL) out.unshift("Alert. "+n+" missed yesterday. Never miss twice. Five questions saves you. No doubling up, this is a dungeon and not a payment plan.");
+    if(s.missedTwice&&!s.holidayToday&&s.today<FLOOR_GOAL) out.unshift("WARNING. "+n+" has missed twice. The one rule. Five questions, right now. Do not try to repay the lost days. Just crawl.");
+    else if(s.missedYesterday&&!s.holidayToday&&s.today<FLOOR_GOAL) out.unshift("Alert. "+n+" missed the last counted day. Never miss twice. Five questions saves you. No doubling up, this is a dungeon and not a payment plan.");
     if(s.streak>=7) out.push(n+" is on a "+s.streak+" day streak. Disgusting consistency. I may have to nerf you. Or compliment your ankles.");
     if(s.pct!==null&&s.pct<50&&s.total>=20) out.push(n+" is at "+s.pct+"% correct. A coin would be doing about as well, and a coin does not have to read the explanations. You do.");
     if(s.pct>=80&&s.total>=40) out.push(n+" is running "+s.pct+"% correct. Suspiciously competent. I am auditing your socks.");
-    if(s.reward) out.push("LOOT BOX! "+n+" hit five full days this week. It contains glory and one merch pick. It does not contain socks. I fought very hard for socks.");
+    if(s.reward) out.push("LOOT BOX! "+n+" hit "+s.need+" full days this week. It contains glory and one merch pick. It does not contain socks. I fought very hard for socks.");
   });
   out.push("Reminder. Five questions keeps a streak alive. I call this the Bare Minimum Achievement and I award it while making direct eye contact.",
     "Every hundred questions, down a floor you go. Watch your step. I certainly will.",
     "Legal has asked me to stop discussing your feet. I have asked Legal to take off its shoes and discuss it.",
     "Read the explanation for the ones you got right too. Lucky guesses are just future wrong answers wearing a little hat.",
     "Sponsor message. Is your foot tapping during a timed block? Good. Leave it. That is premium content.");
-  return out;
+  /* keep the warning or scoreboard line first, then deal the book lines in between */
+  var books=dcc("system").reverse(),mixed=[out.shift()];
+  while(books.length||out.length){if(books.length) mixed.push(books.shift());if(out.length) mixed.push(out.shift());}
+  var h=holiday(todayNY());
+  if(h) mixed.unshift("Happy "+h+", Crawlers. The dungeon is observing a rest day. Skipping costs nothing, logging still counts, and this week's loot box needs fewer full days. Do not get used to my kindness.");
+  return mixed;
 }
 function donutLine(){
   var L=leader(),me=L[selected],n=name(selected);
+  if(me.holidayToday&&me.today<FLOOR_GOAL) return "It is "+me.holidayToday+", "+n+". Even royalty takes the day. Bring me something wrapped.";
   if(!L.a.total&&!L.b.total) return "Darling, I was carried into this dungeon in a tiara and neither of you has done a single question. Fix it.";
   if(me.today>=DAILY_GOAL) return "Twenty today, "+n+". Splendid. You may admire my tiara for exactly four seconds.";
   if(me.today>=FLOOR_GOAL) return n+", the streak survives. Now finish the twenty. A princess does not celebrate half a clear.";
@@ -589,7 +690,14 @@ function achievements(s,pid){
     ["First Descent","Reach Floor 2. Mind the stairs, mind the feet.",s.level>=2],
     ["Deep Crawler","Reach Floor 5.",s.level>=5],
     ["Loot Goblin","Open a weekly loot box.",s.loot.length>=1]
-  ];
+  ].concat([
+    [1,"Enhanced Pet Biscuit","Three full 20 question days. Something in you has changed.",s.fullDays>=3],
+    [1,"Porkchop Express Derailed","100 total questions. The Ball of Swine has been dealt with.",s.total>=100],
+    [2,"Circus Survivor","200 total questions and no clowns got you.",s.total>=200],
+    [2,"Compensated Anarchist","Open two weekly loot boxes.",s.loot.length>=2],
+    [3,"Mind The Gap","A five day streak. The train left and you were on it.",s.best>=5],
+    [3,"Cookbook Contributor","500 total questions. Sign your edition.",s.total>=500]
+  ].filter(function(x){return x[0]<=ui.book;}).map(function(x){return x.slice(1);}));
 }
 
 /* ---------- toasts ---------- */
@@ -610,13 +718,13 @@ function meter(label,value,pct){
   return '<div class="meter"><p><span>'+label+"</span><span>"+value+'</span></p><div class="track"><i style="width:'+Math.min(100,pct)+'%"></i></div></div>';
 }
 function card(pid,s,L){
-  var risk=s.today>=FLOOR_GOAL?["","Streak safe"]:s.missedTwice?["danger","Missed twice. Do 5 now"]:s.missedYesterday?["danger","Never miss twice"]:["warn","5 Qs saves streak"];
+  var risk=s.today>=FLOOR_GOAL?["","Streak safe"]:s.holidayToday?["","Holiday rest day"]:s.missedTwice?["danger","Missed twice. Do 5 now"]:s.missedYesterday?["danger","Never miss twice"]:["warn","5 Qs saves streak"];
   return '<article class="card '+pid+(L.lead===pid?" lead":"")+'"><header><div><h2>'+esc(name(pid))+"</h2>"+
     (L.lead===pid?'<span class="crown">👑 LEADER +'+L.gap+"</span>":"")+
     '<p class="theme">Floor '+s.level+" · "+esc(floorName(s.level))+"</p></div>"+
     '<div class="side"><span class="badge">'+s.total+' Qs</span><span class="risk '+risk[0]+'">'+risk[1]+"</span></div></header>"+
     meter("Today toward 20",s.today+" / 20"+(s.today>=DAILY_GOAL?" ✓ FULL":s.today>=FLOOR_GOAL?" • FLOOR":""),s.today/DAILY_GOAL*100)+
-    meter("This week, full days",s.weekFull+" / 5"+(s.reward?" 🎁":""),s.weekFull/WEEK_GOAL*100)+
+    meter("This week, full days",s.weekFull+" / "+s.need+(s.reward?" 🎁":""),s.weekFull/s.need*100)+
     meter("Next floor in "+s.toNext+" Qs",s.into+" / 100",s.into)+
     '<div class="facts"><div>STREAK<b>'+s.streak+"d</b></div><div>BEST<b>"+s.best+"d</b></div><div>ACC<b>"+(s.pct===null?"--":s.pct+"%")+"</b></div></div></article>";
 }
@@ -634,9 +742,9 @@ function renderChart(L){
   $("chartDays").innerHTML=L.a.week.map(function(d){return '<span class="'+(d.isToday?"now":"")+'">'+pretty(d.date,{weekday:"short"})+" "+(+d.date.slice(8))+"</span>";}).join("");
   $("chartKey").innerHTML=PIDS.map(function(p){return '<span><i style="background:var(--'+p+')"></i>'+esc(name(p))+"</span>";}).join("");
   $("lootNow").innerHTML=PIDS.map(function(p){
-    var s=L[p],left=WEEK_GOAL-s.weekFull;
+    var s=L[p],left=s.need-s.weekFull;
     var text=s.reward?"Loot box unlocked!"+(p==="p1"?" One merch pick under $75.":""):s.weekPossible?left+" more 20-question day"+(left===1?"":"s")+" for the box":"No box this week. Fresh start Sunday.";
-    return '<div class="'+(s.reward?"on":"")+'"><b>'+(s.reward?"🎁 ":"🔒 ")+esc(name(p))+" · "+s.weekFull+"/5</b>"+text+"</div>";
+    return '<div class="'+(s.reward?"on":"")+'"><b>'+(s.reward?"🎁 ":"🔒 ")+esc(name(p))+" · "+s.weekFull+"/"+s.need+"</b>"+text+"</div>";
   }).join("");
 }
 function renderFloors(L){
@@ -658,6 +766,7 @@ function renderCalendar(){
   var cells=Math.ceil((first.getUTCDay()+new Date(Date.UTC(calCursor.y,calCursor.m+1,0,12)).getUTCDate())/7)*7;
   for(var i=0;i<cells;i++){
     var date=addDays(start,i),marks="",label=pretty(date);
+    if(holiday(date)){marks+='<span class="hol" title="'+esc(holiday(date))+'">'+(date.slice(5,7)==="01"||date.slice(8)==="31"?"🎆":"🎄")+"</span>";label+=", "+holiday(date)+", rest day";}
     PIDS.forEach(function(p){
       var e=data.entries[p][date];
       if(!e) return;
@@ -836,12 +945,14 @@ function announceRival(before){
 
 function announceSave(pid,date,e,before,after){
   var n=name(pid);
-  if(after.level>before.level) return toast("New floor!",n+" descends to Floor "+after.level+". The stairs creak. I watch your feet the entire way down.","the same questions, but deeper");
-  if(after.reward&&!before.reward) return toast("Loot box!",n+" cleared five full days this week. The box trembles. So do I, but for unrelated reasons.",pid==="p1"?"one merch pick under $75, chosen by you":"your weekly loot box");
+  if(after.level>before.level) return toast("New floor!",n+" descends to Floor "+after.level+", "+floorName(after.level)+". The stairs creak. I watch your feet the entire way down.","the same questions, but deeper");
+  var loot=pick(dcc("rewards"));
+  if(after.reward&&!before.reward) return toast("Loot box!",n+" cleared "+after.need+" full days this week. The box trembles. So do I, but for unrelated reasons.",pid==="p1"?"one merch pick under $75, chosen by you":"your weekly loot box");
   if(before.logged===0) return toast("New achievement!","You Have Feet. "+n+" logged a first entry. I have been waiting for this. Both of you have feet, but yours are now on file.","a sense of being watched");
   if(e.completed>=10&&e.correct===e.completed) return toast("Flawless!",n+" got all "+e.completed+" correct. Show me your toes. I mean your notes.","unbearable smugness");
   if(e.completed>=40&&(!after.prevDay||after.prevDay<40)) return toast("Overachiever!",n+" did "+e.completed+". Hydrate. Stretch. Wiggle those toes before they fuse to the chair.","a concerned look");
-  if(e.completed>=DAILY_GOAL) return toast("Full clear!",pick([n+" finished twenty. I am not impressed. I am merely clapping with every appendage I do not have.",n+" cleared the day. The crowd goes mild. Excellent posture from the ankles down.",n+" did the whole twenty. Marvelous. Go put your feet up. Slowly. For the viewers."]),"bragging rights until midnight");
+  if(holiday(date)&&e.completed<FLOOR_GOAL) return toast("Holiday bonus!",n+" logged "+e.completed+" on "+holiday(date)+". Nothing was owed. Every question still counts toward the next floor.","festive suspicion");
+  if(e.completed>=DAILY_GOAL) return toast("Full clear!",pick([n+" finished twenty. I am not impressed. I am merely clapping with every appendage I do not have.",n+" cleared the day. The crowd goes mild. Excellent posture from the ankles down.",n+" did the whole twenty. Marvelous. Go put your feet up. Slowly. For the viewers."]),loot);
   if(e.completed>=FLOOR_GOAL) return toast("Streak saved",n+" did the bare minimum, beautifully. Like a foot that only shows up for the pedicure.","your streak lives");
   toast("Below the floor",n+" logged "+e.completed+". Five keeps the streak. You were "+(FLOOR_GOAL-e.completed)+" short. That is fewer than the toes on one foot.","absolutely nothing");
 }
@@ -860,8 +971,10 @@ $("connectBtn").onclick=openSettings;
 $("sfxBtn").onclick=function(){ui.sfx=!ui.sfx;saveJSON(LS_UI,ui);applyUi();chime();};
 $("crtBtn").onclick=function(){ui.crt=!ui.crt;saveJSON(LS_UI,ui);applyUi();};
 var footIdx=0,rulingIdx=0;
-$("footBtn").onclick=function(){$("systemLine").textContent=FOOT[footIdx++%FOOT.length];chime();};
-$("donutBtn").onclick=function(){$("donutSpeech").textContent=RULINGS[rulingIdx++%RULINGS.length];};
+function deal(kind,base){var books=dcc(kind).reverse(),out=[];while(books.length||base.length){if(books.length) out.push(books.shift());if(base.length) out.push(base.shift());}return out;}
+$("footBtn").onclick=function(){var l=deal("foot",FOOT.slice());$("systemLine").textContent=l[footIdx++%l.length];chime();};
+$("donutBtn").onclick=function(){var l=deal("donut",RULINGS.slice());$("donutSpeech").textContent=l[rulingIdx++%l.length];};
+Array.prototype.forEach.call(document.querySelectorAll("[data-book]"),function(b){b.onclick=function(){ui.book=+b.getAttribute("data-book");saveJSON(LS_UI,ui);announceIdx=footIdx=rulingIdx=0;applyUi();render();};});
 $("switchP1").onclick=function(){setSelected("p1");};
 $("switchP2").onclick=function(){setSelected("p2");};
 $("announceBtn").onclick=function(){var l=systemLines();announceIdx=(announceIdx+1)%l.length;$("systemLine").textContent=l[announceIdx];};
