@@ -21,9 +21,9 @@ Live page: https://westman67.github.io/uworld-dungeon-duel/
   - **50 Qs — Silver Box** (~$15–$25 online pick or partner perk)
   - **75 Qs — Gold Box** (~$25–$40 online pick or partner perk)
   - **100 Qs — Platinum Floor-Clear Box** (~$40–$75 online splurge or VIP perk)
-- **31 Achievements:** Full sarcastic System AI monologues with `Reward:` lines. Tap any card to replay its announcement toast and chime.
-- **Spoiler-safe Books 1–3 pack:** Tappable rotating quote bar, floor names, loot comments, and book-specific achievements controlled by **How far have you read?** in Settings (structured to expand to Book 4+).
-- **Calendar, Mission Log & Backups:** Monthly grid (tap any day to load/edit), edit/delete history, and JSON export/import.
+- **40 Achievements (including recurring Walk of Shame):** Full sarcastic System AI monologues with `Reward:` / `Penalty:` lines, plus a recurring **Walk of Shame** (`🔁 ×N`) missed-day achievement that stacks and escalates whenever a non-holiday day is missed. Tap any card to replay its announcement toast and chime.
+- **Spoiler-safe Books 1–7 pack:** Tappable auto-rotating quote bar, floor names through Floor 9 (Larracos), loot comments, System AI/Donut/Foot Tax pools, and book-specific achievements controlled by **How far have you read?** in Settings.
+- **Calendar, Mission Log & Backups:** Monthly grid (tap any day to load/edit), paginated edit/delete history, and JSON export/import.
 
 ## Join & Sync
 1. Open the page, then go to **Settings & Sync**.
