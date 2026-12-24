@@ -1489,15 +1489,29 @@ function achCardHtml(a,idx,isNew,titleHint){
   return '<div class="'+cls+'" data-ach-idx="'+idx+'" title="'+titleHint+'"><b class="ach-title">'+esc(a[0])+'<span class="ach-tag">'+tag+'</span></b><p>'+esc(a[1])+'</p><p class="ach-rew">'+rewLabel+esc(a[2])+'</p></div>';
 }
 function checkMissedTrigger(L){
+  var dirtyUi=false;
+  PIDS.forEach(function(p){
+    var ps=L[p];
+    if(!ps.missedCount||!ps.lastMissed){
+      delete justUnlocked[p+"|Walk of Shame"];
+      if(ui.seenMissed[p]){delete ui.seenMissed[p];dirtyUi=true;}
+    }else if(ui.seenMissed[p]&&ps.lastMissed<ui.seenMissed[p]){
+      /* Most recent missed day was retroactively filled: pull watermark back without re-triggering */
+      ui.seenMissed[p]=ps.lastMissed;
+      delete justUnlocked[p+"|Walk of Shame"];
+      dirtyUi=true;
+    }
+  });
   var s=L[selected];
-  if(!s.missedCount||!s.lastMissed) return;
-  if(ui.seenMissed[selected]===s.lastMissed) return;
-  ui.seenMissed[selected]=s.lastMissed;
-  saveJSON(LS_UI,ui);
-  var ma=missedAchievement(s);
-  justUnlocked[selected+"|"+ma[0]]=true;
-  popAi("NEW ACHIEVEMENT! "+ma[0]+" (×"+s.missedCount+") — "+ma[1],"Penalty: "+ma[2],false,"⚠️ RECURRING ACHIEVEMENT ×"+s.missedCount,16000);
-  toast("⚠️ Recurring Achievement! "+ma[0]+" (×"+s.missedCount+")",ma[1],ma[2]);
+  if(s.missedCount&&s.lastMissed&&(!ui.seenMissed[selected]||s.lastMissed>ui.seenMissed[selected])){
+    ui.seenMissed[selected]=s.lastMissed;
+    dirtyUi=true;
+    var ma=missedAchievement(s);
+    justUnlocked[selected+"|"+ma[0]]=true;
+    popAi("NEW ACHIEVEMENT! "+ma[0]+" (×"+s.missedCount+") — "+ma[1],"Penalty: "+ma[2],false,"⚠️ RECURRING ACHIEVEMENT ×"+s.missedCount,16000);
+    toast("⚠️ Recurring Achievement! "+ma[0]+" (×"+s.missedCount+")",ma[1],ma[2]);
+  }
+  if(dirtyUi) saveJSON(LS_UI,ui);
 }
 function renderAchGrid(){
   var achList=lastAch[selected]||[];
@@ -1729,6 +1743,14 @@ function announceSave(pid,date,e,before,after,newlyUnlocked){
     toast("🏆 New achievement! "+top[0],top[1],top[2]+extra);
     fired++;
   }
+  if(after.missedCount<before.missedCount){
+    if(after.missedCount===0){
+      toast("✨ Walk of Shame Expunged!",n+" retroactively logged "+pretty(date)+". Fine. I am erasing the Walk of Shame from your permanent record. Do not make me put it back.","a spotless record (for now)");
+    }else{
+      toast("✨ Missed Day Cleared!",n+" retroactively logged "+pretty(date)+". Walk of Shame reduced from ×"+before.missedCount+" to ×"+after.missedCount+". The Syndicate accountant is begrudgingly erasing a tally mark.","one fewer mark of shame");
+    }
+    fired++;
+  }
   if(fired) return;
   var loot=pick(dcc("rewards"));
   if(e.completed>=10&&e.correct===e.completed) return toast("Flawless!",n+" got all "+e.completed+" correct. Show me your toes. I mean your notes.","unbearable smugness");
@@ -1826,6 +1848,12 @@ $("logForm").onsubmit=function(ev){
   var beforeAch={};achievements(before,selected).forEach(function(a){if(a[3]) beforeAch[a[0]]=true;});
   data.entries[selected][date]=entry;
   var after=stats(selected);after.prevDay=old&&old.completed;
+  if(after.missedCount<before.missedCount){
+    delete justUnlocked[selected+"|Walk of Shame"];
+    aiPinnedUntil=0;
+    if(after.lastMissed) ui.seenMissed[selected]=after.lastMissed;else delete ui.seenMissed[selected];
+    saveJSON(LS_UI,ui);
+  }
   var newlyUnlocked=achievements(after,selected).filter(function(a){return a[3]&&!beforeAch[a[0]]&&!(a[4]&&a[4].recurring);});
   newlyUnlocked.forEach(function(a){justUnlocked[selected+"|"+a[0]]=true;});
   queue(selected,date,"put");persist();
